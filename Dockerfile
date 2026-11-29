@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:22.23.5-alpine
 WORKDIR /app
 COPY package.json server.js agent-core.js voice-intake.js ./
 COPY index.html privacy.html terms.html thank-you.html computer-help.html office-moving.html office-it-support.html workstation-setup.html office-wifi.html remote-it-support.html emergency-tech-repair.html airbnb-tech-setup.html home-office-setup.html ai-receptionist-setup.html wifi-mesh.html ai-at-home.html smart-home.html furniture-assembly.html styles.css script.js chat-widget.css chat-widget.js robots.txt sitemap.xml tracking.config.js tracking.loader.js ./
