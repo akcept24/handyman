@@ -159,12 +159,19 @@ async function submitToAPI(data) {
 async function handleFormSubmission(form, formType) {
   if (!validateForm(form)) return;
   const submitButton = form.querySelector('button[type="submit"]');
-  const originalText = submitButton.innerHTML;
+  // The button's content is the site's own static markup (label text
+  // + icon) and is kept as DOM nodes, never as an HTML string: no
+  // markup is parsed to swap or restore it, and nothing a visitor
+  // types can reach this button's content.
+  const originalContent = [...submitButton.childNodes].map(node => node.cloneNode(true));
   const data = Object.fromEntries(new FormData(form).entries());
   data.form_type = formType;
 
   submitButton.disabled = true;
-  submitButton.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Sending…';
+  const spinner = document.createElement('i');
+  spinner.className = 'fas fa-spinner fa-spin';
+  spinner.setAttribute('aria-hidden', 'true');
+  submitButton.replaceChildren(spinner, document.createTextNode(' Sending…'));
   setFormStatus(form, 'Sending your request securely…', '');
   trackEvent('form_submit_attempt', { form_type: formType, service: data.service });
 
@@ -182,7 +189,7 @@ async function handleFormSubmission(form, formType) {
     trackEvent('form_submit_error', { form_type: formType, service: data.service });
   } finally {
     submitButton.disabled = false;
-    submitButton.innerHTML = originalText;
+    submitButton.replaceChildren(...originalContent.map(node => node.cloneNode(true)));
   }
 }
 
