@@ -30,3 +30,7 @@
 .ch-book{height:40px;border:0;border-radius:11px;background:var(--ch-orange);color:#fff;font-weight:750;cursor:pointer}.ch-book:disabled{opacity:.6;cursor:wait}.ch-form-error{min-height:15px;color:#fca5a5;font-size:11px}
 @media(max-width:640px){.ch-launcher{right:16px;bottom:76px;width:56px;height:56px}.ch-panel{inset:0;width:100vw;height:100dvh;max-width:none;border:0;border-radius:0}.ch-head{padding-top:max(16px,env(safe-area-inset-top))}.ch-composer{padding-bottom:max(14px,env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.ch-panel,.ch-launcher{transition:none}.ch-typing i{animation:none}}
+
+.ch-avatar .handymen-icon-svg { width: 23px; height: 23px; }
+.ch-close .handymen-icon-svg, .ch-send .handymen-icon-svg { width: 18px; height: 18px; }
+.ch-quick .handymen-icon-svg { width: 14px; height: 14px; margin-right: 3px; }

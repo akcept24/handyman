@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --check script.js && node --check server.js
-      - run: node --test tests/landing-markup.test.js tests/script-safety.test.js tests/coverage-form.test.js
+      - run: node --test tests/landing-markup.test.js tests/script-safety.test.js tests/coverage-form.test.js tests/handymen-icons.test.js
       - run: python3 -m unittest -v tests/test_site.py
       - name: Check leads and mail using local mocks
         run: >

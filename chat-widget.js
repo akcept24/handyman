@@ -5,27 +5,27 @@
   root.id = 'ch-widget-root';
   root.innerHTML = `
     <button class="ch-launcher" type="button" aria-label="Open project assistant" aria-expanded="false" aria-controls="ch-panel">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm5 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm5 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>
+      <svg class="handymen-icon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/images/handymen-icons-v1.svg#message-circle-more"></use></svg>
     </button>
     <section class="ch-panel" id="ch-panel" role="dialog" aria-modal="true" aria-labelledby="ch-title" aria-describedby="ch-privacy-note" aria-hidden="true">
       <header class="ch-head">
-        <div class="ch-avatar" aria-hidden="true">🔧</div>
+        <div class="ch-avatar" aria-hidden="true"><svg class="handymen-icon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/images/handymen-icons-v1.svg#wrench"></use></svg></div>
         <div class="ch-head-copy"><strong id="ch-title">Ask Alex</strong><span>California Handymen project assistant</span></div>
-        <button class="ch-close" type="button" aria-label="Close chat">×</button>
+        <button class="ch-close" type="button" aria-label="Close chat"><svg class="handymen-icon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/images/handymen-icons-v1.svg#x"></use></svg></button>
       </header>
       <div class="ch-messages" role="log" aria-live="polite" aria-relevant="additions">
         <div class="ch-message ch-message-bot">Hi! I’m Alex. I can answer questions about minor handyman services and the Santa Clarita Valley service area. What do you need help with?</div>
       </div>
       <div class="ch-quick-row" aria-label="Suggested questions">
-        <button class="ch-quick" type="button" data-message="What areas do you serve?">📍 Service area</button>
-        <button class="ch-quick" type="button" data-message="What handyman services do you offer?">🔧 Services</button>
-        <button class="ch-quick" type="button" data-book="true">📝 Request estimate</button>
+        <button class="ch-quick" type="button" data-message="What areas do you serve?"><svg class="handymen-icon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/images/handymen-icons-v1.svg#map-pin"></use></svg> Service area</button>
+        <button class="ch-quick" type="button" data-message="What handyman services do you offer?"><svg class="handymen-icon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/images/handymen-icons-v1.svg#wrench"></use></svg> Services</button>
+        <button class="ch-quick" type="button" data-book="true"><svg class="handymen-icon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/images/handymen-icons-v1.svg#clipboard-list"></use></svg> Request estimate</button>
       </div>
       <p class="ch-privacy" id="ch-privacy-note">AI-assisted intent classification is processed by OpenRouter. Each question is handled independently. Do not enter contact, payment, password, or other sensitive information here. Use the secure request form for contact details. <a href="privacy.html">Privacy</a></p>
       <form class="ch-composer">
         <label class="ch-sr-only" for="ch-message-input">Chat message</label>
         <input id="ch-message-input" name="message" type="text" maxlength="1200" autocomplete="off" aria-describedby="ch-privacy-note" placeholder="Ask about your project…">
-        <button class="ch-send" type="submit" aria-label="Send message">➤</button>
+        <button class="ch-send" type="submit" aria-label="Send message"><svg class="handymen-icon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/images/handymen-icons-v1.svg#send"></use></svg></button>
       </form>
       <form class="ch-form" novalidate>
         <div class="ch-form-title">Request a project review</div>
