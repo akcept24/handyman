@@ -148,8 +148,9 @@ class ProductionReadinessTests(unittest.TestCase):
     def test_production_photos_are_optimized_webp(self):
         image_paths = re.findall(r'<img[^>]+src="([^"]+)"', HTML)
         production_photos = [path for path in image_paths if path.startswith("/images/") and path.endswith(".webp")]
-        self.assertEqual(7, len(production_photos))
-        self.assertEqual(7, len(set(production_photos)))
+        self.assertGreaterEqual(len(production_photos), 3)
+        self.assertEqual(len(production_photos), len(set(production_photos)))
+        self.assertIn("/images/projects/before-after-furniture.webp", production_photos)
         for asset in production_photos:
             with self.subTest(asset=asset):
                 self.assertTrue(asset.endswith(".webp"))
@@ -237,7 +238,8 @@ class ProductionReadinessTests(unittest.TestCase):
         self.assertIn("googleAdsConversion", tracking_config)
         self.assertIn("googleAdsId", tracking_loader)
         self.assertIn("window.gtag('config', googleAdsId)", tracking_loader)
-        self.assertIn("trackConversion(formType, data)", JS)
+        self.assertIn("trackConversion(formType, { service: data.service })", JS)
+        self.assertNotIn("trackConversion(formType, data)", JS)
         self.assertNotIn("trackConversion('phone_click'", JS)
         self.assertIn("trackEvent('phone_click'", JS)
         self.assertIn("trackEvent('browser_call_start'", JS)

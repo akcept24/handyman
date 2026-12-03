@@ -706,6 +706,27 @@ function createApp(options = {}) {
       return;
     }
 
+    // Public coverage lookup only, isolated from intake and delivery. POST keeps
+    // the ZIP out of URLs/access logs; the request body is never retained or logged.
+    if (req.method === 'POST' && url.pathname === '/api/service-area') {
+      const mediaType = String(req.headers['content-type'] || '').split(';', 1)[0].trim().toLowerCase();
+      if (mediaType !== 'application/json') {
+        sendJson(res, 415, { message: 'Please submit a ZIP as JSON.' });
+        return;
+      }
+      try {
+        const input = await readJson(req, 128);
+        if (!input || typeof input.zip !== 'string' || !/^\d{5}$/.test(input.zip) || Object.keys(input).length !== 1) {
+          sendJson(res, 400, { message: 'Enter a five-digit ZIP code.' });
+          return;
+        }
+        sendJson(res, 200, { covered: SERVICE_AREA_ZIPS.has(input.zip) });
+      } catch (error) {
+        sendJson(res, error.status || 400, { message: 'The ZIP could not be checked.' });
+      }
+      return;
+    }
+
     if (req.method === 'POST' && url.pathname === '/api/chat') {
       const mediaType = String(req.headers['content-type'] || '').split(';', 1)[0].trim().toLowerCase();
       if (mediaType !== 'application/json') {
