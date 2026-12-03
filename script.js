@@ -197,7 +197,16 @@ async function handleFormSubmission(form, formType) {
 
   submitButton.disabled = true;
   const spinner = document.createElement('i');
-  spinner.className = 'fas fa-spinner fa-spin';
+  spinner.className = 'handymen-icon handymen-icon--spin';
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const spinnerSvg = document.createElementNS(svgNS, 'svg');
+  spinnerSvg.setAttribute('class', 'handymen-icon-svg');
+  spinnerSvg.setAttribute('viewBox', '0 0 24 24');
+  spinnerSvg.setAttribute('focusable', 'false');
+  const spinnerUse = document.createElementNS(svgNS, 'use');
+  spinnerUse.setAttribute('href', '/images/handymen-icons-v1.svg#loader-circle');
+  spinnerSvg.append(spinnerUse);
+  spinner.append(spinnerSvg);
   spinner.setAttribute('aria-hidden', 'true');
   submitButton.replaceChildren(spinner, document.createTextNode(' Sending…'));
   setFormStatus(form, 'Sending your request securely…', '');
