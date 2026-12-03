@@ -6,6 +6,10 @@ const hamburger = document.getElementById('hamburger');
 const navMenu = document.getElementById('nav-menu');
 const modal = document.getElementById('booking-modal');
 const modalService = document.getElementById('modal-service');
+const modalMessage = document.getElementById('modal-message');
+const modalDefaultService = modalService?.value || '';
+let previousPrefill = '';
+let selectedProjectNote = '';
 const backToTop = document.getElementById('back-to-top');
 let lastFocusedElement = null;
 
@@ -58,14 +62,24 @@ document.addEventListener('click', event => {
   if (!navMenu.contains(event.target) && !hamburger.contains(event.target)) setMenu(false);
 });
 
-function openBookingModal(service = '') {
+function openBookingModal(service = '', projectNote = '') {
+  if (!modal) return;
   lastFocusedElement = document.activeElement;
-  if (service && modalService) modalService.value = service;
+  const chosenService = modalService && Array.from(modalService.options).some(option => option.value === service && service)
+    ? service : modalDefaultService;
+  if (modalService) modalService.value = chosenService;
+  selectedProjectNote = projectNote;
+  if (modalMessage && (!modalMessage.value || modalMessage.value === previousPrefill)) {
+    previousPrefill = projectNote ? `Interested in: ${projectNote}.` : '';
+    modalMessage.value = previousPrefill;
+  } else {
+    previousPrefill = '';
+  }
   modal.classList.add('active');
   modal.setAttribute('aria-hidden', 'false');
   document.body.classList.add('modal-open');
   modal.querySelector('input, select, textarea, button')?.focus();
-  trackEvent('estimate_modal_open', { service: service || 'not_selected' });
+  trackEvent('estimate_modal_open', { service: chosenService || 'not_selected' });
 }
 
 function closeBookingModal() {
@@ -75,9 +89,14 @@ function closeBookingModal() {
   lastFocusedElement?.focus();
 }
 
-document.querySelectorAll('[data-open-modal]').forEach(button => button.addEventListener('click', () => openBookingModal()));
+document.querySelectorAll('[data-open-modal]:not([data-service])').forEach(button => button.addEventListener('click', () => openBookingModal()));
+modalService?.addEventListener('change', () => {
+  if (modalMessage?.value === previousPrefill) modalMessage.value = '';
+  previousPrefill = '';
+  selectedProjectNote = '';
+});
 document.querySelectorAll('[data-close-modal]').forEach(button => button.addEventListener('click', closeBookingModal));
-document.querySelectorAll('[data-service]').forEach(button => button.addEventListener('click', () => openBookingModal(button.dataset.service)));
+document.querySelectorAll('[data-service]').forEach(button => button.addEventListener('click', () => openBookingModal(button.dataset.service, button.dataset.projectNote)));
 
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && modal.classList.contains('active')) closeBookingModal();
@@ -97,7 +116,11 @@ document.addEventListener('keydown', event => {
 });
 
 function normalizePhone(input) {
-  let digits = input.value.replace(/\D/g, '').slice(0, 10);
+  let digits = input.value.replace(/\D/g, '');
+  if (!digits.length) return;
+  if (digits.length >= 11 && digits.startsWith('1')) digits = digits.slice(1);
+  if (digits.length > 10) return; // Leave excess digits visible for validation instead of changing the number.
+  if (digits.startsWith('1') && digits.length < 10) return; // Preserve an incrementally typed country code.
   if (digits.length > 6) input.value = `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
   else if (digits.length > 3) input.value = `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
   else if (digits.length) input.value = `(${digits}`;
@@ -130,7 +153,8 @@ function validateForm(form) {
     }
   }
   const phone = form.querySelector('[name="phone"]');
-  if (phone && phone.value.replace(/\D/g, '').length < 10) {
+  if (phone && (!/^[+\d().\s-]+$/.test(phone.value)
+      || !/^(?:1)?[2-9]\d{2}[2-9]\d{6}$/.test(phone.value.replace(/\D/g, '')))) {
     phone.setAttribute('aria-invalid', 'true');
     firstInvalid ||= phone;
   }
@@ -166,6 +190,10 @@ async function handleFormSubmission(form, formType) {
   const originalContent = [...submitButton.childNodes].map(node => node.cloneNode(true));
   const data = Object.fromEntries(new FormData(form).entries());
   data.form_type = formType;
+  if (formType === 'modal_form' && selectedProjectNote) {
+    const note = `Interested in: ${selectedProjectNote}.`;
+    if (!data.message?.includes(note)) data.message = `${note}\n${data.message || ''}`.trim();
+  }
 
   submitButton.disabled = true;
   const spinner = document.createElement('i');
@@ -181,7 +209,7 @@ async function handleFormSubmission(form, formType) {
     clearFieldErrors(form);
     setFormStatus(form, result.message || 'Your request was sent. We’ll review the details and follow up.', 'success');
     trackEvent('lead_submitted', { form_type: formType, service: data.service });
-    trackConversion(formType, data);
+    trackConversion(formType, { service: data.service });
     window.setTimeout(() => window.location.assign('/thank-you.html'), 500);
     return;
   } catch (error) {
@@ -203,7 +231,62 @@ async function handleFormSubmission(form, formType) {
     event.preventDefault();
     handleFormSubmission(form, formType);
   });
+  const button = form?.querySelector('[data-js-submit]');
+  if (button) button.disabled = false;
 });
+
+const coverageForm = document.getElementById('zip-coverage-form');
+if (coverageForm) {
+  const input = coverageForm.querySelector('#coverage-zip');
+  const button = coverageForm.querySelector('[data-js-submit]');
+  const status = coverageForm.querySelector('.form-status');
+  const showCoverage = (message, state) => {
+    status.textContent = message;
+    status.className = `form-status visible ${state}`;
+  };
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/\D/g, '').slice(0, 5);
+    input.removeAttribute('aria-invalid');
+    status.textContent = '';
+  });
+  let checkingCoverage = false;
+  coverageForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (checkingCoverage) return;
+    const zip = input.value;
+    if (!/^\d{5}$/.test(zip)) {
+      input.setAttribute('aria-invalid', 'true');
+      showCoverage('Enter a five-digit ZIP code.', 'error');
+      input.focus();
+      return;
+    }
+    input.removeAttribute('aria-invalid');
+    checkingCoverage = true;
+    button.disabled = true;
+    showCoverage('Checking the service area…', '');
+    try {
+      const response = await fetch('/api/service-area', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'accept': 'application/json' },
+        body: JSON.stringify({ zip }),
+        signal: AbortSignal.timeout(8000),
+      });
+      const { covered } = await response.json();
+      if (!response.ok || typeof covered !== 'boolean') throw new Error('Coverage not confirmed');
+      if (input.value === zip) {
+        showCoverage(covered
+          ? 'This ZIP is listed in our service area. This does not confirm appointment availability.'
+          : 'This ZIP is not listed in our service area.', covered ? 'success' : '');
+      }
+    } catch {
+      if (input.value === zip) showCoverage('We could not check this ZIP. Please try again.', 'error');
+    } finally {
+      checkingCoverage = false;
+      button.disabled = false;
+    }
+  });
+  button.disabled = false;
+}
 
 document.querySelectorAll('a[href^="tel:"]').forEach(link => {
   link.addEventListener('click', () => {

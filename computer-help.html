@@ -35,18 +35,13 @@
     <div class="container nav-wrapper">
       <a class="logo" href="index.html" aria-label="California Handymen home">
         <span class="logo-mark" aria-hidden="true"><i class="fas fa-tools"></i></span>
-        <span>California<strong>Handyman</strong></span>
+        <span>California <strong>Handymen</strong></span>
       </a>
       <nav aria-label="Primary navigation">
         <ul class="nav-menu" id="nav-menu">
           <li><a href="index.html#services" class="nav-link">Services</a></li>
           <li><a href="index.html#pricing" class="nav-link">Pricing</a></li>
-          <li><a href="index.html#process" class="nav-link">How it works</a></li>
-          <li><a href="index.html#areas" class="nav-link">Service area</a></li>
-          <li><a href="computer-help.html" class="nav-link">Tech help</a></li>
-          <li><a href="wifi-mesh.html" class="nav-link">Wi-Fi &amp; mesh</a></li>
-          <li><a href="ai-at-home.html" class="nav-link">AI at home</a></li>
-          <li><a href="smart-home.html" class="nav-link">Smart home</a></li>
+          <li><a href="index.html#areas" class="nav-link">Service Area</a></li>
           <li><a href="#faq" class="nav-link">FAQ</a></li>
         </ul>
       </nav>
@@ -82,6 +77,7 @@
         <div class="hero-visual">
           <div class="image-frame">
             <img src="/images/generated/tech-hero.webp" alt="Illustrative photo of a tech specialist helping a senior couple with their laptop at the kitchen table" width="1280" height="1920" fetchpriority="high" decoding="async">
+            <span class="illustration-badge">Illustrative image</span>
             <div class="project-card">
               <span class="project-card-icon" aria-hidden="true"><i class="fas fa-house-laptop"></i></span>
               <span><strong>In-home tech help</strong><small>Santa Clarita Valley</small></span>
@@ -169,14 +165,17 @@
           <article class="project-tile project-featured">
             <img src="/images/generated/tech-setup.webp" alt="Illustrative example of a new all-in-one computer being unboxed and set up beside the customer's old laptop for data transfer" width="1920" height="1280" loading="lazy" decoding="async">
             <div class="project-overlay"><span>Setup &amp; transfer</span><h3>New computer, your files moved over</h3></div>
+            <span class="illustration-badge">Illustrative example</span>
           </article>
           <article class="project-tile">
             <img src="/images/generated/tech-wifi.webp" alt="Illustrative example of a mesh Wi-Fi node being placed on a living-room bookshelf" width="1920" height="1280" loading="lazy" decoding="async">
             <div class="project-overlay"><span>Mesh Wi-Fi</span><h3>One network, every room covered</h3></div>
+            <span class="illustration-badge">Illustrative example</span>
           </article>
           <article class="project-tile">
             <img src="/images/generated/tech-office.webp" alt="Illustrative example of a finished home office with assembled desk, monitor, and printer" width="1920" height="1280" loading="lazy" decoding="async">
             <div class="project-overlay"><span>Home office</span><h3>Assembled, set up, ready to work</h3></div>
+            <span class="illustration-badge">Illustrative example</span>
           </article>
         </div>
       </div>
@@ -193,14 +192,14 @@
             <span class="price-tag">Most popular</span>
             <h3>Home Office Setup</h3>
             <p class="price-value">$329</p>
-            <p>Desk and chair assembled, computer and monitor set up, printer connected, Wi-Fi checked — ready to work the same day.</p>
-            <button class="btn btn-primary btn-block" type="button" data-service="computer-tech-help">Request this package</button>
+            <p>Desk and chair assembled, computer and monitor set up, printer connected, Wi-Fi checked — checked before handoff.</p>
+            <button class="btn btn-primary btn-block" type="button" data-service="computer-tech-help" data-project-note="Home Office Setup">Request this package</button>
           </article>
           <article class="price-card">
             <h3>Home Office Complete</h3>
             <p class="price-value">$449</p>
             <p>Everything in Setup, plus data transfer from your old computer and tidy cable management.</p>
-            <button class="btn btn-ghost-dark btn-block" type="button" data-service="computer-tech-help">Request this package</button>
+            <button class="btn btn-ghost-dark btn-block" type="button" data-service="computer-tech-help" data-project-note="Home Office Complete">Request this package</button>
           </article>
         </div>
         <div class="price-table-wrap">
@@ -281,7 +280,12 @@
           <h2>Serving the Santa Clarita Valley.</h2>
           <p>In-home visits currently cover Santa Clarita, Valencia, Stevenson Ranch, and Castaic. Remote help is available anywhere — include your ZIP so availability can be confirmed before scheduling.</p>
         </div>
-        <button class="btn btn-primary btn-large" type="button" data-open-modal>Check my ZIP <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        <form id="zip-coverage-form" method="post" action="/api/service-area" novalidate>
+          <div class="field"><label for="coverage-zip">ZIP code</label><input id="coverage-zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" required></div>
+          <button class="btn btn-primary btn-large" type="submit" disabled data-js-submit>Check my ZIP</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+          <noscript><p>Enable JavaScript to check your ZIP.</p></noscript>
+        </form>
       </div>
     </section>
 
@@ -297,7 +301,7 @@
             <div><i class="fas fa-database" aria-hidden="true"></i><span><strong>Mention backups</strong><small>Tell us if your files are backed up anywhere</small></span></div>
           </div>
         </div>
-        <form id="contact-form" class="estimate-form" novalidate>
+        <form id="contact-form" class="estimate-form" novalidate method="post" action="/api/submit-quote">
           <div class="form-row">
             <div class="field"><label for="contact-name">Name *</label><input id="contact-name" name="name" type="text" autocomplete="name" required></div>
             <div class="field"><label for="contact-phone">Phone *</label><input id="contact-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
@@ -306,14 +310,16 @@
             <div class="field"><label for="contact-email">Email</label><input id="contact-email" name="email" type="email" autocomplete="email"></div>
             <div class="field"><label for="contact-zip">ZIP code *</label><input id="contact-zip" name="zip" type="text" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" required></div>
           </div>
-          <div class="field"><label for="contact-message">What’s happening? *</label><textarea id="contact-message" name="message" rows="5" placeholder="Device and model, the problem, any error messages, and whether your files are backed up. Please do not include any passwords." required></textarea></div>
+          <div class="field"><label for="contact-service">Service *</label><select id="contact-service" name="service" required><option value="">Choose a service</option><option value="general-repairs">General repairs</option><option value="furniture-assembly">Furniture assembly</option><option value="computer-tech-help" selected>Home Wi-Fi, smart home &amp; tech help</option><option value="office-moving">Office moving</option><option value="emergency-repair">Emergency tech repair</option><option value="airbnb-setup">Airbnb host tech setup</option><option value="home-office">Home office setup</option><option value="ai-receptionist">AI receptionist setup</option><option value="office-it-support">Office IT support</option><option value="workstation-setup">Workstation setup</option><option value="office-wifi">Office Wi-Fi</option><option value="remote-it-support">Remote IT support</option><option value="other">Other</option></select></div>
+        <div class="field"><label for="contact-message">What’s happening? *</label><textarea id="contact-message" name="message" rows="5" placeholder="Device and model, the problem, any error messages, and whether your files are backed up. Please do not include any passwords." required></textarea></div>
           <div class="hp-field" aria-hidden="true"><label for="contact-fax-number">Fax number</label><input id="contact-fax-number" type="text" name="fax_number" tabindex="-1" autocomplete="off"></div>
           <input type="hidden" name="consent_version" value="2026-08-20">
           <label class="consent-row" for="contact-consent"><input id="contact-consent" type="checkbox" name="contact_consent" required><span>I am 18 or older and agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>. I consent to calls, texts, or email about this request. Consent is not a condition of purchase; message and data rates may apply. This does not subscribe me to marketing.</span></label>
-          <button type="submit" class="btn btn-primary btn-block">Send tech help request <i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+          <button type="submit" disabled data-js-submit class="btn btn-primary btn-block">Send tech help request <i class="fas fa-paper-plane" aria-hidden="true"></i></button>
           <p class="privacy-note">Submitting a request does not create a contract, approve work, or confirm an appointment. Never include passwords in this form.</p>
           <p class="form-status" aria-live="polite"></p>
-        </form>
+          <noscript data-js-disabled-note><p>Enable JavaScript to submit online, or call us.</p></noscript>
+      </form>
       </div>
     </section>
 
@@ -334,8 +340,8 @@
 
   <footer class="footer">
     <div class="container footer-main">
-      <div class="footer-brand"><a class="logo footer-logo" href="index.html"><span class="logo-mark" aria-hidden="true"><i class="fas fa-tools"></i></span><span>California<strong>Handyman</strong></span></a><p>Minor home repair, furniture assembly, and computer &amp; tech help across the Santa Clarita Valley.</p><p class="footer-license"><strong>Not a licensed contractor.</strong> Minor-work requests only, subject to California law.</p></div>
-      <div><h2>Services</h2><ul><li><a href="index.html#services">General repairs</a></li><li><a href="index.html#services">Fixtures &amp; installations</a></li><li><a href="index.html#services">Painting &amp; drywall</a></li><li><a href="computer-help.html">Computer &amp; tech help</a></li><li><a href="wifi-mesh.html">Wi-Fi &amp; mesh setup</a></li><li><a href="ai-at-home.html">AI at home</a></li><li><a href="smart-home.html">Smart home setup</a></li><li><a href="index.html#services">Carpentry</a></li></ul></div>
+      <div class="footer-brand"><a class="logo footer-logo" href="index.html"><span class="logo-mark" aria-hidden="true"><i class="fas fa-tools"></i></span><span>California <strong>Handymen</strong></span></a><p>Minor home repair, furniture assembly, and computer &amp; tech help across the Santa Clarita Valley.</p><p class="footer-license"><strong>Not a licensed contractor.</strong> Minor-work requests only, subject to California law.</p></div>
+      <div><h2>Services</h2><ul><li><a href="index.html#services">General repairs</a></li><li><a href="computer-help.html">Computer &amp; tech help</a></li><li><a href="wifi-mesh.html">Wi-Fi &amp; mesh setup</a></li><li><a href="ai-at-home.html">AI at home</a></li><li><a href="smart-home.html">Smart home setup</a></li></ul></div>
       <div><h2>Explore</h2><ul><li><a href="index.html#pricing">Pricing</a></li><li><a href="#home-office">Home office packages</a></li><li><a href="#safety">Data &amp; privacy rules</a></li><li><a href="#areas">Service area</a></li><li><a href="#faq">FAQ</a></li></ul></div>
       <div class="footer-cta"><h2>Tech problem at home?</h2><p>Call us or send the details and your ZIP code for review.</p><a class="btn nav-call-cta" href="tel:+16614853595" aria-label="Call California Handymen at 661-485-3595"><i class="fas fa-phone" aria-hidden="true"></i> (661) 485-3595</a><button class="btn btn-primary" type="button" data-open-modal>Request tech help</button></div>
     </div>
@@ -349,16 +355,18 @@
       <span class="section-kicker">Tech help request</span>
       <h2 id="modal-title">Request tech help</h2>
       <p>Enter the basics. Submitting does not confirm an appointment.</p>
-      <form id="modal-form" class="modal-form" novalidate>
+      <form id="modal-form" class="modal-form" novalidate method="post" action="/api/submit-quote">
         <div class="form-row"><div class="field"><label for="modal-name">Name *</label><input id="modal-name" name="name" type="text" autocomplete="name" required></div><div class="field"><label for="modal-phone">Phone *</label><input id="modal-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div></div>
         <div class="form-row"><div class="field"><label for="modal-email">Email</label><input id="modal-email" name="email" type="email" autocomplete="email"></div><div class="field"><label for="modal-zip">ZIP code *</label><input id="modal-zip" name="zip" type="text" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" required></div></div>
+        <div class="field"><label for="modal-service">Service *</label><select id="modal-service" name="service" required><option value="">Choose a service</option><option value="general-repairs">General repairs</option><option value="furniture-assembly">Furniture assembly</option><option value="computer-tech-help" selected>Home Wi-Fi, smart home &amp; tech help</option><option value="office-moving">Office moving</option><option value="emergency-repair">Emergency tech repair</option><option value="airbnb-setup">Airbnb host tech setup</option><option value="home-office">Home office setup</option><option value="ai-receptionist">AI receptionist setup</option><option value="office-it-support">Office IT support</option><option value="workstation-setup">Workstation setup</option><option value="office-wifi">Office Wi-Fi</option><option value="remote-it-support">Remote IT support</option><option value="other">Other</option></select></div>
         <div class="field"><label for="modal-message">What’s happening?</label><textarea id="modal-message" name="message" rows="4" placeholder="Device, problem, and any error messages. Please do not include passwords."></textarea></div>
         <div class="hp-field" aria-hidden="true"><label for="modal-fax-number">Fax number</label><input id="modal-fax-number" type="text" name="fax_number" tabindex="-1" autocomplete="off"></div>
         <input type="hidden" name="consent_version" value="2026-08-20">
         <label class="consent-row" for="modal-consent"><input id="modal-consent" type="checkbox" name="contact_consent" required><span>I am 18 or older and agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>. I consent to calls, texts, or email about this request. Consent is not a condition of purchase; message and data rates may apply. This does not subscribe me to marketing.</span></label>
-        <button type="submit" class="btn btn-primary btn-block">Send request <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        <button type="submit" disabled data-js-submit class="btn btn-primary btn-block">Send request <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
         <p class="privacy-note">Submitting a request does not create a contract, approve work, or confirm an appointment.</p>
         <p class="form-status" aria-live="polite"></p>
+        <noscript data-js-disabled-note><p>Enable JavaScript to submit online, or call us.</p></noscript>
       </form>
     </div>
   </div>

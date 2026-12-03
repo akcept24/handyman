@@ -35,7 +35,7 @@
     <div class="container nav-wrapper">
       <a class="logo" href="index.html" aria-label="California Handymen home">
         <span class="logo-mark" aria-hidden="true"><i class="fas fa-tools"></i></span>
-        <span>California<strong>Handyman</strong></span>
+        <span>California <strong>Handymen</strong></span>
       </a>
       <nav aria-label="Primary navigation">
         <ul class="nav-menu" id="nav-menu">
@@ -44,7 +44,6 @@
           <li><a href="office-moving.html" class="nav-link">Office moving</a></li>
           <li><a href="office-wifi.html" class="nav-link">Office Wi-Fi</a></li>
           <li><a href="remote-it-support.html" class="nav-link">Remote help</a></li>
-          <li><a href="computer-help.html" class="nav-link">Tech help</a></li>
           <li><a href="#faq" class="nav-link">FAQ</a></li>
         </ul>
       </nav>
@@ -80,6 +79,7 @@
         <div class="hero-visual">
           <div class="image-frame">
             <img src="/images/generated/tech-workstation.webp" alt="Technician mounting a monitor and setting up a new office workstation" width="1920" height="1280" fetchpriority="high" decoding="async">
+            <span class="illustration-badge">Illustrative image</span>
             <div class="project-card">
               <span class="project-card-icon" aria-hidden="true"><i class="fas fa-desktop"></i></span>
               <span><strong>Workstation setup</strong><small>$149 per seat</small></span>
@@ -89,7 +89,7 @@
       </div>
 
       <div class="container hero-form-wrap">
-        <form id="hero-form" class="quick-form" novalidate>
+        <form id="hero-form" class="quick-form" novalidate method="post" action="/api/submit-quote">
           <div class="quick-form-heading">
             <span>Quick setup request</span>
             <small>Required fields are marked *</small>
@@ -122,11 +122,12 @@
             </div>
             <div class="hp-field" aria-hidden="true"><label for="hero-fax-number">Fax number</label><input id="hero-fax-number" type="text" name="fax_number" tabindex="-1" autocomplete="off"></div>
             <input type="hidden" name="consent_version" value="2026-08-20">
-            <button type="submit" class="btn btn-primary quick-submit">Send request <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+            <button type="submit" disabled data-js-submit class="btn btn-primary quick-submit">Send request <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
           </div>
           <label class="consent-row" for="hero-consent"><input id="hero-consent" type="checkbox" name="contact_consent" required><span>I am 18 or older and agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>. I consent to calls, texts, or email about this request. Consent is not a condition of purchase; message and data rates may apply. This does not subscribe me to marketing.</span></label>
           <p class="form-status" aria-live="polite"></p>
-        </form>
+          <noscript data-js-disabled-note><p>Enable JavaScript to submit online, or call us.</p></noscript>
+      </form>
       </div>
     </section>
 
@@ -230,7 +231,12 @@
           <h2>Serving the Santa Clarita Valley.</h2>
           <p>Workstation setups cover Santa Clarita, Valencia, Stevenson Ranch, and Castaic — include your ZIP so availability can be confirmed before scheduling.</p>
         </div>
-        <button class="btn btn-primary btn-large" type="button" data-open-modal>Check my ZIP <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        <form id="zip-coverage-form" method="post" action="/api/service-area" novalidate>
+          <div class="field"><label for="coverage-zip">ZIP code</label><input id="coverage-zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" required></div>
+          <button class="btn btn-primary btn-large" type="submit" disabled data-js-submit>Check my ZIP</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+          <noscript><p>Enable JavaScript to check your ZIP.</p></noscript>
+        </form>
       </div>
     </section>
 
@@ -246,7 +252,7 @@
             <div><i class="fas fa-right-left" aria-hidden="true"></i><span><strong>Old computer?</strong><small>Mention it if files and email need to move over</small></span></div>
           </div>
         </div>
-        <form id="contact-form" class="estimate-form" novalidate>
+        <form id="contact-form" class="estimate-form" novalidate method="post" action="/api/submit-quote">
           <div class="form-row">
             <div class="field"><label for="contact-name">Name *</label><input id="contact-name" name="name" type="text" autocomplete="name" required></div>
             <div class="field"><label for="contact-phone">Phone *</label><input id="contact-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
@@ -260,10 +266,11 @@
           <div class="hp-field" aria-hidden="true"><label for="contact-fax-number">Fax number</label><input id="contact-fax-number" type="text" name="fax_number" tabindex="-1" autocomplete="off"></div>
           <input type="hidden" name="consent_version" value="2026-08-20">
           <label class="consent-row" for="contact-consent"><input id="contact-consent" type="checkbox" name="contact_consent" required><span>I am 18 or older and agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>. I consent to calls, texts, or email about this request. Consent is not a condition of purchase; message and data rates may apply. This does not subscribe me to marketing.</span></label>
-          <button type="submit" class="btn btn-primary btn-block">Send setup request <i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+          <button type="submit" disabled data-js-submit class="btn btn-primary btn-block">Send setup request <i class="fas fa-paper-plane" aria-hidden="true"></i></button>
           <p class="privacy-note">Submitting a request does not create a contract, approve work, or confirm an appointment.</p>
           <p class="form-status" aria-live="polite"></p>
-        </form>
+          <noscript data-js-disabled-note><p>Enable JavaScript to submit online, or call us.</p></noscript>
+      </form>
       </div>
     </section>
 
@@ -283,9 +290,9 @@
 
   <footer class="footer">
     <div class="container footer-main">
-      <div class="footer-brand"><a class="logo footer-logo" href="index.html"><span class="logo-mark" aria-hidden="true"><i class="fas fa-tools"></i></span><span>California<strong>Handyman</strong></span></a><p>Minor home repair, furniture assembly, computer &amp; tech help, office IT support, and turnkey office moves across the Santa Clarita Valley.</p><p class="footer-license"><strong>Not a licensed contractor.</strong> Minor-work requests only, subject to California law.</p></div>
+      <div class="footer-brand"><a class="logo footer-logo" href="index.html"><span class="logo-mark" aria-hidden="true"><i class="fas fa-tools"></i></span><span>California <strong>Handymen</strong></span></a><p>Minor home repair, furniture assembly, computer &amp; tech help, office IT support, and office move coordination across the Santa Clarita Valley.</p><p class="footer-license"><strong>Not a licensed contractor.</strong> Minor-work requests only, subject to California law.</p></div>
       <div><h2>Services</h2><ul><li><a href="index.html#services">General repairs</a></li><li><a href="computer-help.html">Computer &amp; tech help</a></li><li><a href="office-it-support.html">Office IT support</a></li><li><a href="workstation-setup.html">Workstation setup</a></li><li><a href="office-wifi.html">Office Wi-Fi</a></li><li><a href="remote-it-support.html">Remote IT support</a></li><li><a href="office-moving.html">Office moving</a></li><li><a href="wifi-mesh.html">Wi-Fi &amp; mesh setup</a></li><li><a href="smart-home.html">Smart home setup</a></li></ul></div>
-      <div><h2>Explore</h2><ul><li><a href="#pricing">Pricing</a></li><li><a href="#process">How it works</a></li><li><a href="#areas">Service area</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h2>Explore</h2><ul><li><a href="#pricing">Pricing</a></li><li><a href="#process">How it works</a></li><li><a href="#areas">Service Area</a></li><li><a href="#faq">FAQ</a></li></ul></div>
       <div class="footer-cta"><h2>New hire coming?</h2><p>Call us or send the basics — seats, equipment, start date — for review.</p><a class="btn nav-call-cta" href="tel:+16614853595" aria-label="Call California Handymen at 661-485-3595"><i class="fas fa-phone" aria-hidden="true"></i> (661) 485-3595</a><button class="btn btn-primary" type="button" data-open-modal>Request setup</button></div>
     </div>
     <div class="container footer-bottom"><p>&copy; <span id="current-year"></span> California Handymen. All rights reserved.</p><p>California Handymen is operated by Probcapital LLC.</p><div><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="sitemap.xml">Sitemap</a></div></div>
@@ -298,7 +305,7 @@
       <span class="section-kicker">Workstation setup request</span>
       <h2 id="modal-title">Request workstation setup</h2>
       <p>Enter the basics. Submitting does not confirm an appointment.</p>
-      <form id="modal-form" class="modal-form" novalidate>
+      <form id="modal-form" class="modal-form" novalidate method="post" action="/api/submit-quote">
         <div class="form-row"><div class="field"><label for="modal-name">Name *</label><input id="modal-name" name="name" type="text" autocomplete="name" required></div><div class="field"><label for="modal-phone">Phone *</label><input id="modal-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div></div>
         <div class="form-row"><div class="field"><label for="modal-email">Email</label><input id="modal-email" name="email" type="email" autocomplete="email"></div><div class="field"><label for="modal-zip">ZIP code *</label><input id="modal-zip" name="zip" type="text" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" required></div></div>
         <div class="field"><label for="modal-service">Service *</label><select id="modal-service" name="service" required><option value="">Choose a service</option><option value="workstation-setup" selected>Workstation setup</option><option value="office-it-support">Office IT support</option><option value="office-wifi">Office Wi-Fi &amp; network</option><option value="remote-it-support">Remote IT support</option><option value="office-moving">Office moving</option><option value="computer-tech-help">Computer &amp; home tech help</option><option value="other">Other project</option></select></div>
@@ -306,9 +313,10 @@
         <div class="hp-field" aria-hidden="true"><label for="modal-fax-number">Fax number</label><input id="modal-fax-number" type="text" name="fax_number" tabindex="-1" autocomplete="off"></div>
         <input type="hidden" name="consent_version" value="2026-08-20">
         <label class="consent-row" for="modal-consent"><input id="modal-consent" type="checkbox" name="contact_consent" required><span>I am 18 or older and agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>. I consent to calls, texts, or email about this request. Consent is not a condition of purchase; message and data rates may apply. This does not subscribe me to marketing.</span></label>
-        <button type="submit" class="btn btn-primary btn-block">Send request <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        <button type="submit" disabled data-js-submit class="btn btn-primary btn-block">Send request <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
         <p class="privacy-note">Submitting a request does not create a contract, approve work, or confirm an appointment.</p>
         <p class="form-status" aria-live="polite"></p>
+        <noscript data-js-disabled-note><p>Enable JavaScript to submit online, or call us.</p></noscript>
       </form>
     </div>
   </div>
