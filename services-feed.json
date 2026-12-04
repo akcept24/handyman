@@ -1,0 +1,152 @@
+{
+  "business": {
+    "name": "California Handymen",
+    "url": "https://california-handymen.com/",
+    "telephone": "+16614853595",
+    "areaServed": "Santa Clarita, CA (Valencia, Newhall, Canyon Country, Saugus, Stevenson Ranch, Castaic)",
+    "hours": "Mon-Sat 8 AM-6 PM",
+    "priceRange": "From $89; qualifying projects under $1,000 total"
+  },
+  "services": [
+    {
+      "name": "AI Assistant Setup at Home",
+      "url": "https://california-handymen.com/ai-at-home.html",
+      "price": 199,
+      "priceCurrency": "USD",
+      "priceNote": "AI assistant setup at home from $199",
+      "availability": "https://schema.org/InStock",
+      "areaServed": "Santa Clarita, CA (Valencia, Newhall, Canyon Country, Saugus, Stevenson Ranch, Castaic)",
+      "telephone": "+16614853595"
+    },
+    {
+      "name": "AI Receptionist Setup",
+      "url": "https://california-handymen.com/ai-receptionist-setup.html",
+      "price": 499,
+      "priceCurrency": "USD",
+      "priceNote": "Setup $499 one-time; service from $129/mo",
+      "availability": "https://schema.org/InStock",
+      "areaServed": "Santa Clarita, CA (Valencia, Newhall, Canyon Country, Saugus, Stevenson Ranch, Castaic)",
+      "telephone": "+16614853595"
+    },
+    {
+      "name": "Airbnb Host Tech Setup",
+      "url": "https://california-handymen.com/airbnb-tech-setup.html",
+      "price": 399,
+      "priceCurrency": "USD",
+      "priceNote": "Full host tech package from $399; smart lock setup from $149; turnover tech check $79",
+      "availability": "https://schema.org/InStock",
+      "areaServed": "Santa Clarita, CA (Valencia, Newhall, Canyon Country, Saugus, Stevenson Ranch, Castaic)",
+      "telephone": "+16614853595"
+    },
+    {
+      "name": "Computer & Home Tech Help",
+      "url": "https://california-handymen.com/computer-help.html",
+      "price": 49,
+      "priceCurrency": "USD",
+      "priceNote": "From $49 remote; in-home visits from $95",
+      "availability": "https://schema.org/InStock",
+      "areaServed": "Santa Clarita, CA (Valencia, Newhall, Canyon Country, Saugus, Stevenson Ranch, Castaic)",
+      "telephone": "+16614853595"
+    },
+    {
+      "name": "Emergency Computer & Printer Repair",
+      "url": "https://california-handymen.com/emergency-tech-repair.html",
+      "price": 119,
+      "priceCurrency": "USD",
+      "priceNote": "Same-day visits from $119; emergency callout $149",
+      "availability": "https://schema.org/InStock",
+      "areaServed": "Santa Clarita, CA (Valencia, Newhall, Canyon Country, Saugus, Stevenson Ranch, Castaic)",
+      "telephone": "+16614853595"
+    },
+    {
+      "name": "Furniture Assembly",
+      "url": "https://california-handymen.com/furniture-assembly.html",
+      "price": 89,
+      "priceCurrency": "USD",
+      "priceNote": "From $89 per item; wardrobes and large furniture from $199",
+      "availability": "https://schema.org/InStock",
+      "areaServed": "Santa Clarita, CA (Valencia, Newhall, Canyon Country, Saugus, Stevenson Ranch, Castaic)",
+      "telephone": "+16614853595"
+    },
+    {
+      "name": "Home Office Setup",
+      "url": "https://california-handymen.com/home-office-setup.html",
+      "price": 299,
+      "priceCurrency": "USD",
+      "priceNote": "Full bundle from $299; single services from $79",
+      "availability": "https://schema.org/InStock",
+      "areaServed": "Santa Clarita, CA (Valencia, Newhall, Canyon Country, Saugus, Stevenson Ranch, Castaic)",
+      "telephone": "+16614853595"
+    },
+    {
+      "name": "Office IT Support & Tech Care",
+      "url": "https://california-handymen.com/office-it-support.html",
+      "price": 129,
+      "priceCurrency": "USD",
+      "priceNote": "Support visits from $129; Office Tech Care from $79/mo",
+      "availability": "https://schema.org/InStock",
+      "areaServed": "Santa Clarita, CA (Valencia, Newhall, Canyon Country, Saugus, Stevenson Ranch, Castaic)",
+      "telephone": "+16614853595"
+    },
+    {
+      "name": "Office Moving & Tech Setup",
+      "url": "https://california-handymen.com/office-moving.html",
+      "price": 119,
+      "priceCurrency": "USD",
+      "priceNote": "Workstation disconnect & reconnect $119; full-service office moves from $1,500",
+      "availability": "https://schema.org/InStock",
+      "areaServed": "Santa Clarita, CA (Valencia, Newhall, Canyon Country, Saugus, Stevenson Ranch, Castaic)",
+      "telephone": "+16614853595"
+    },
+    {
+      "name": "Office Wi-Fi & Network Setup",
+      "url": "https://california-handymen.com/office-wifi.html",
+      "price": 299,
+      "priceCurrency": "USD",
+      "priceNote": "Office Wi-Fi setup $299; dead-zone troubleshooting from $119",
+      "availability": "https://schema.org/InStock",
+      "areaServed": "Santa Clarita, CA (Valencia, Newhall, Canyon Country, Saugus, Stevenson Ranch, Castaic)",
+      "telephone": "+16614853595"
+    },
+    {
+      "name": "Remote IT Support",
+      "url": "https://california-handymen.com/remote-it-support.html",
+      "price": 79,
+      "priceCurrency": "USD",
+      "priceNote": "Remote support session $79",
+      "availability": "https://schema.org/InStock",
+      "areaServed": "Santa Clarita, CA (Valencia, Newhall, Canyon Country, Saugus, Stevenson Ranch, Castaic)",
+      "telephone": "+16614853595"
+    },
+    {
+      "name": "Smart Home Setup",
+      "url": "https://california-handymen.com/smart-home.html",
+      "price": 149,
+      "priceCurrency": "USD",
+      "priceNote": "Smart home device setup from $149; TV mounting & setup from $149",
+      "availability": "https://schema.org/InStock",
+      "areaServed": "Santa Clarita, CA (Valencia, Newhall, Canyon Country, Saugus, Stevenson Ranch, Castaic)",
+      "telephone": "+16614853595"
+    },
+    {
+      "name": "Wi-Fi & Mesh Setup",
+      "url": "https://california-handymen.com/wifi-mesh.html",
+      "price": 119,
+      "priceCurrency": "USD",
+      "priceNote": "Wi-Fi setup from $119; mesh installation from $169",
+      "availability": "https://schema.org/InStock",
+      "areaServed": "Santa Clarita, CA (Valencia, Newhall, Canyon Country, Saugus, Stevenson Ranch, Castaic)",
+      "telephone": "+16614853595"
+    },
+    {
+      "name": "Workstation Setup",
+      "url": "https://california-handymen.com/workstation-setup.html",
+      "price": 149,
+      "priceCurrency": "USD",
+      "priceNote": "$149 per workstation; $119 per workstation for 5+ seats",
+      "availability": "https://schema.org/InStock",
+      "areaServed": "Santa Clarita, CA (Valencia, Newhall, Canyon Country, Saugus, Stevenson Ranch, Castaic)",
+      "telephone": "+16614853595"
+    }
+  ]
+}

@@ -248,3 +248,63 @@ class ProductionReadinessTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AgentReadyTest(unittest.TestCase):
+    """Agent-ready wave (2026-12-04): offers in JSON-LD, /llms.txt, services feed.
+
+    Prices in structured data must always match the priceRange the
+    same page declares — one source of truth, no invented numbers.
+    aggregateRating is deliberately absent: the site has no honest
+    rating base, and fabricating one is forbidden.
+    """
+
+    SERVICE_PAGES = [
+        "ai-at-home.html", "ai-receptionist-setup.html", "airbnb-tech-setup.html",
+        "computer-help.html", "emergency-tech-repair.html", "furniture-assembly.html",
+        "home-office-setup.html", "office-it-support.html", "office-moving.html",
+        "office-wifi.html", "remote-it-support.html", "smart-home.html",
+        "wifi-mesh.html", "workstation-setup.html",
+    ]
+
+    @staticmethod
+    def _ld_nodes(html):
+        nodes = []
+        for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S):
+            data = json.loads(block)
+            nodes.extend(data if isinstance(data, list) else data.get("@graph", [data]))
+        return nodes
+
+    def test_every_priced_node_has_offers_matching_its_price_range(self):
+        for page in self.SERVICE_PAGES + ["index.html"]:
+            html = (ROOT / page).read_text(encoding="utf-8")
+            priced = [n for n in self._ld_nodes(html) if isinstance(n, dict) and "priceRange" in n]
+            self.assertTrue(priced, f"{page}: no priceRange node found")
+            for node in priced:
+                self.assertIn("offers", node, f"{page}: offers missing")
+                offer = node["offers"]
+                first = re.search(r"\$\s?([\d,]+(?:\.\d{2})?)", node["priceRange"])
+                self.assertIsNotNone(first)
+                self.assertEqual(float(offer["price"]), float(first.group(1).replace(",", "")),
+                                 f"{page}: offers.price diverges from priceRange")
+                self.assertEqual(offer["priceCurrency"], "USD")
+                self.assertEqual(offer["description"], node["priceRange"])
+                self.assertNotIn("aggregateRating", node, f"{page}: rating without an honest base")
+
+    def test_llms_txt_lists_every_service_with_phone(self):
+        llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
+        self.assertIn("+16614853595", llms)
+        for page in self.SERVICE_PAGES:
+            self.assertIn(f"https://california-handymen.com/{page}", llms, page)
+
+    def test_services_feed_matches_pages(self):
+        feed = json.loads((ROOT / "services-feed.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(feed["services"]), len(self.SERVICE_PAGES))
+        by_url = {s["url"]: s for s in feed["services"]}
+        for page in self.SERVICE_PAGES:
+            html = (ROOT / page).read_text(encoding="utf-8")
+            svc = next(n for n in self._ld_nodes(html)
+                       if isinstance(n, dict) and n.get("@type") == "Service")
+            entry = by_url[svc["url"]]
+            self.assertEqual(entry["price"], svc["offers"]["price"], page)
+            self.assertEqual(entry["priceNote"], svc["priceRange"], page)

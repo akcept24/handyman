@@ -50,6 +50,8 @@ const STATIC_FILES = new Map([
   ['/script.js', 'script.js'],
   ['/robots.txt', 'robots.txt'],
   ['/sitemap.xml', 'sitemap.xml'],
+  ['/llms.txt', 'llms.txt'],
+  ['/services-feed.json', 'services-feed.json'],
   ['/tracking.config.js', 'tracking.config.js'],
   ['/tracking.loader.js', 'tracking.loader.js'],
   ['/chat-widget.css', 'chat-widget.css'],
@@ -63,6 +65,7 @@ const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
 };
 
 function escapeHtml(value = '') {

@@ -1,0 +1,30 @@
+# California Handymen
+
+Handyman and home tech services in Santa Clarita, CA. Flat published prices - the price is on the label, no hourly meter. Same-week appointments; many services available same or next business day.
+
+- Phone: (661) 485-3595 (tel:+16614853595)
+- Hours: Mon-Sat 8 AM-6 PM
+- Service area: Santa Clarita, CA (Valencia, Newhall, Canyon Country, Saugus, Stevenson Ranch, Castaic)
+- Website: https://california-handymen.com/
+- Services feed (JSON): https://california-handymen.com/services-feed.json
+
+## Services (prices as published on each service page)
+
+- [AI Assistant Setup at Home](https://california-handymen.com/ai-at-home.html): AI assistant setup at home from $199 (from $199)
+- [AI Receptionist Setup](https://california-handymen.com/ai-receptionist-setup.html): Setup $499 one-time; service from $129/mo (from $499)
+- [Airbnb Host Tech Setup](https://california-handymen.com/airbnb-tech-setup.html): Full host tech package from $399; smart lock setup from $149; turnover tech check $79 (from $399)
+- [Computer & Home Tech Help](https://california-handymen.com/computer-help.html): From $49 remote; in-home visits from $95 (from $49)
+- [Emergency Computer & Printer Repair](https://california-handymen.com/emergency-tech-repair.html): Same-day visits from $119; emergency callout $149 (from $119)
+- [Furniture Assembly](https://california-handymen.com/furniture-assembly.html): From $89 per item; wardrobes and large furniture from $199 (from $89)
+- [Home Office Setup](https://california-handymen.com/home-office-setup.html): Full bundle from $299; single services from $79 (from $299)
+- [Office IT Support & Tech Care](https://california-handymen.com/office-it-support.html): Support visits from $129; Office Tech Care from $79/mo (from $129)
+- [Office Moving & Tech Setup](https://california-handymen.com/office-moving.html): Workstation disconnect & reconnect $119; full-service office moves from $1,500 (from $119)
+- [Office Wi-Fi & Network Setup](https://california-handymen.com/office-wifi.html): Office Wi-Fi setup $299; dead-zone troubleshooting from $119 (from $299)
+- [Remote IT Support](https://california-handymen.com/remote-it-support.html): Remote support session $79 (from $79)
+- [Smart Home Setup](https://california-handymen.com/smart-home.html): Smart home device setup from $149; TV mounting & setup from $149 (from $149)
+- [Wi-Fi & Mesh Setup](https://california-handymen.com/wifi-mesh.html): Wi-Fi setup from $119; mesh installation from $169 (from $119)
+- [Workstation Setup](https://california-handymen.com/workstation-setup.html): $149 per workstation; $119 per workstation for 5+ seats (from $149)
+
+## How to book
+
+Call (661) 485-3595 or use the request form on any service page. The total is confirmed in writing before work starts. Requests are limited to casual, minor work under $1,000 total, including labor and materials, where no permit is required.
