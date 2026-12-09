@@ -15,7 +15,7 @@ const MAX_BODY_BYTES = 32 * 1024;
 const MAX_VOICE_BODY_BYTES = 256 * 1024;
 const ALLOWED_SERVICES = new Set([
   'general-repairs', 'fixtures-installations', 'painting-drywall',
-  'furniture-assembly', 'carpentry', 'plumbing-maintenance',
+  'furniture-assembly', 'tv-mounting', 'carpentry', 'plumbing-maintenance',
   'computer-tech-help', 'office-moving', 'emergency-repair', 'airbnb-setup',
   'home-office', 'ai-receptionist', 'office-it-support', 'workstation-setup',
   'office-wifi', 'remote-it-support', 'other',
@@ -223,6 +223,7 @@ function validateLead(input) {
 const SERVICE_LABELS_RU = {
   'general-repairs': 'Мелкий ремонт по дому',
   'furniture-assembly': 'Сборка мебели',
+  'tv-mounting': 'Монтаж телевизора',
   'fixtures-installations': 'Светильники и фурнитура',
   'painting-drywall': 'Покраска и гипсокартон',
   'carpentry': 'Столярка',
@@ -287,7 +288,7 @@ function renderRequestReceivedEmail(lead) {
   const isTech = lead.service === 'computer-tech-help';
   const isOfficeMove = lead.service === 'office-moving';
   const isEmergency = lead.service === 'emergency-repair';
-  const nicheLabel = { 'airbnb-setup': 'Airbnb host tech setup', 'home-office': 'Home office setup', 'ai-receptionist': 'AI receptionist setup' }[lead.service];
+  const nicheLabel = { 'airbnb-setup': 'Airbnb host tech setup', 'home-office': 'Home office setup', 'ai-receptionist': 'AI receptionist setup', 'tv-mounting': 'TV mounting' }[lead.service];
   const service = escapeHtml(isFurniture ? 'Furniture assembly' : isTech ? 'Computer & tech help' : isOfficeMove ? 'Office moving' : isEmergency ? 'Emergency tech repair' : nicheLabel || 'Home project');
   const projectHint = isFurniture
     ? 'Product links, assembly manuals, box counts, measurements, or a few room photos can help with review.'
@@ -618,10 +619,39 @@ function serveStatic(req, res, urlPath) {
   const filePath = path.join(ROOT, relative);
   const extension = path.extname(filePath).toLowerCase();
   if (relative.startsWith('images/') && !IMAGE_TYPES.has(extension)) return false;
-  if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) return false;
+  let stat;
+  try {
+    stat = fs.statSync(filePath);
+  } catch {
+    return false;
+  }
+  if (!stat.isFile()) return false;
   const contentType = CONTENT_TYPES[extension] || IMAGE_TYPES.get(extension) || 'application/octet-stream';
   const cache = ['.html', '.js', '.css'].includes(extension) ? 'no-cache' : 'public, max-age=86400';
-  res.writeHead(200, { 'content-type': contentType, 'cache-control': cache });
+  // Validators: without them, `no-cache` forces a full re-download of every
+  // HTML/JS/CSS file on every repeat visit (a conditional request cannot be
+  // answered 304). With ETag/Last-Modified, repeat visits revalidate cheaply.
+  const etag = `"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
+  const lastModified = stat.mtime.toUTCString();
+  const ifNoneMatch = req.headers['if-none-match'];
+  const ifModifiedSince = req.headers['if-modified-since'];
+  const notModified = ifNoneMatch
+    ? ifNoneMatch.split(',').map(value => value.trim()).includes(etag)
+    : ifModifiedSince
+      ? Math.floor(stat.mtimeMs / 1000) <= Math.floor(Date.parse(ifModifiedSince) / 1000)
+      : false;
+  if (notModified) {
+    res.writeHead(304, { 'cache-control': cache, etag, 'last-modified': lastModified });
+    res.end();
+    return true;
+  }
+  res.writeHead(200, {
+    'content-type': contentType,
+    'cache-control': cache,
+    etag,
+    'last-modified': lastModified,
+    'content-length': stat.size,
+  });
   fs.createReadStream(filePath).pipe(res);
   return true;
 }
