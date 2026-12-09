@@ -12,8 +12,11 @@ window.SITE_TRACKING = {
   // Fires only after the backend confirms Telegram delivery of a valid estimate request.
   googleAdsConversion: 'AW-18401824141/UMVKCNShwOgcEI2b1sZE',
 
-  // Facebook Pixel — Events Manager → Pixel ID
-  facebookPixelId: 'XXXXXXXXXXXXXXX',
+  // Facebook Pixel — the ad account's single dataset ("MasterNear Website",
+  // Pixel ID below). Installed here 2026-12-09: PageView on all pages, and the
+  // standard Lead event fires only from this site's quote flow
+  // (script.js trackConversion), which is how Handymen leads are told apart.
+  facebookPixelId: '40446044135043684',
 
   // Optional: Google Tag Manager container ID (leave empty to use gtag directly)
   gtmId: ''
