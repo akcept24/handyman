@@ -14,7 +14,7 @@
 TELEGRAM_BOT_TOKEN=<set in Coolify, never commit>
 TELEGRAM_CHAT_ID=<set in Coolify, never commit>
 OPENROUTER_API_KEY=<set in Coolify, never commit>
-OPENROUTER_MODEL=deepseek/deepseek-v4-flash
+OPENROUTER_MODEL=openrouter/free
 CHAT_DAILY_LIMIT=200
 TRUST_PROXY_HOPS=1
 

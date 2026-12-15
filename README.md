@@ -161,7 +161,7 @@ logs, or this repository.
 | `TELEGRAM_CHAT_ID` | Yes | User, group, or channel ID that receives leads |
 | `OPENROUTER_API_KEY` | Yes for chat | Server-side key used by the AI assistant; never exposed to the browser |
 | `VOICE_TOOL_SECRET` | Yes for voice | Random 32–4096 character Bearer secret without whitespace; voice routes fail closed when missing or invalid |
-| `OPENROUTER_MODEL` | No | Chat model; defaults to `deepseek/deepseek-v4-flash` |
+| `OPENROUTER_MODEL` | No | Chat model; defaults to `openrouter/free` (the chat only classifies intent; a paid slug can be set to upgrade) |
 | `CHAT_DAILY_LIMIT` | No | Per-process daily provider-call circuit breaker; defaults to `200`; invalid values fail closed |
 | `TRUST_PROXY_HOPS` | No | Explicit trusted reverse-proxy hop count for rate-limit identity; defaults to `0` |
 | `PORT` | No | HTTP port; defaults to `3000` |

@@ -5,7 +5,7 @@
   root.id = 'ch-widget-root';
   root.innerHTML = `
     <button class="ch-launcher" type="button" aria-label="Open project assistant" aria-expanded="false" aria-controls="ch-panel">
-      <svg class="handymen-icon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/images/handymen-icons-v1.svg#message-circle-more"></use></svg>
+      <svg class="handymen-icon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /><path d="M8 12h.01" /><path d="M12 12h.01" /><path d="M16 12h.01" /></g></svg>
     </button>
     <section class="ch-panel" id="ch-panel" role="dialog" aria-modal="true" aria-labelledby="ch-title" aria-describedby="ch-privacy-note" aria-hidden="true">
       <header class="ch-head">

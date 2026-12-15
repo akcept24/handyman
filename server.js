@@ -22,7 +22,12 @@ const ALLOWED_SERVICES = new Set([
 ]);
 const ALLOWED_FORM_TYPES = new Set(['hero_form', 'contact_form', 'modal_form', 'chat_form']);
 const CONSENT_VERSION = '2026-08-20';
-const CHAT_MODEL = process.env.OPENROUTER_MODEL || 'deepseek/deepseek-v4-flash';
+// Default to OpenRouter's free-model router: the chat only classifies the
+// visitor's intent (replies are canned in agent-core), so a free model is
+// enough and the widget can never die on an empty credit balance again
+// (2026-12-15: the paid default returned 402 Insufficient credits and every
+// chat message failed). Set OPENROUTER_MODEL to a paid slug to upgrade.
+const CHAT_MODEL = process.env.OPENROUTER_MODEL || 'openrouter/free';
 const CHAT_SYSTEM_PROMPT = buildSystemPrompt('web');
 const SERVICE_AREA_ZIPS = new Set(BUSINESS_PROFILE.serviceAreaZips);
 
