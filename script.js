@@ -166,6 +166,38 @@ function validateForm(form) {
   return true;
 }
 
+// Live recovery (QA finding 2026-12-18): after a blocked submit, the red
+// highlights and the error banner used to stay until the next submit, so a
+// corrected form still looked invalid. Now a field's highlight clears as
+// soon as the field validates, and the banner clears when no highlighted
+// fields remain. Highlighting is still added only on submit.
+function fieldCurrentlyValid(form, field) {
+  if (!field.checkValidity()) return false;
+  if (field.name === 'phone') {
+    return /^[+\d().\s-]+$/.test(field.value)
+      && /^(?:1)?[2-9]\d{2}[2-9]\d{6}$/.test(field.value.replace(/\D/g, ''));
+  }
+  return true;
+}
+
+document.querySelectorAll('form').forEach(form => {
+  const refreshField = event => {
+    const field = event.target;
+    if (!(field instanceof Element) || !field.hasAttribute('aria-invalid')) return;
+    if (!fieldCurrentlyValid(form, field)) return;
+    field.removeAttribute('aria-invalid');
+    if (!form.querySelector('[aria-invalid="true"]')) {
+      const status = form.querySelector('.form-status');
+      if (status && status.classList.contains('error')) {
+        status.textContent = '';
+        status.className = 'form-status';
+      }
+    }
+  };
+  form.addEventListener('input', refreshField);
+  form.addEventListener('change', refreshField);
+});
+
 async function submitToAPI(data) {
   const response = await fetch(API_ENDPOINT, {
     method: 'POST',
