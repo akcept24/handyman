@@ -1,6 +1,10 @@
 'use strict';
 
 const obviousSpam = [
+  'Hi, We run Tourist, a travel catalogue, and would like to add your business. It is free and there is no commission. Just reply "yes" to fiona@touristferry.com and I\'ll add you myself. Or you can do it yourself here: touristferry.com Fiona',
+  'Add your business to our home services directory — it\'s free and takes two minutes.',
+  'We operate a local business directory and want to list your company. No commission, no fees.',
+  'Claim your free listing on our contractor portal to receive more visibility.',
   'Hello California Handyman, not having online booking means you miss out on easy jobs. I can add a booking system to your site.',
   'Not having a booking system means lost jobs. I can install one for you.',
   'Not having online booking costs you customers. Would you be interested?',
@@ -68,6 +72,8 @@ const obviousSpam = [
 ];
 
 const legitimateLeads = [
+  'I found you in a local directory and my kitchen cabinet door fell off. Can you repair it?',
+  'Please add my name to your schedule — the fence gate needs repair this week.',
   'The bedroom door sticks and needs repair. Can you provide an estimate?',
   'Can I send photos of the broken door?',
   'Would you be interested in quoting a fence repair?',

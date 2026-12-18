@@ -228,7 +228,28 @@ test('metamorphic obfuscation cannot bypass high-confidence solicitation pattern
   assert.deepEqual(leaked, [], `Obfuscated spam bypasses:\n${leaked.join('\n')}`);
 });
 
-test('API delivers suspicious but valid leads with review flags instead of silently losing them', async (t) => {
+test('API drops classifier-blocked solicitations at the gate (owner order 2026-12-18)', async (t) => {
+  let deliveryCalls = 0;
+  const { server, baseUrl } = await startServer({
+    telegramToken: 'test-token', chatId: '123',
+    fetchImpl: async () => { deliveryCalls += 1; throw new Error('must not deliver solicitation'); },
+  });
+  t.after(() => server.close());
+
+  const response = await post(baseUrl, {
+    name: 'Jordan Lee', phone: '(661) 259-0199', email: 'jordan@example.com',
+    zip: '91355', service: 'carpentry', contact_consent: true,
+    consent_version: '2026-08-20', form_type: 'contact_form',
+    message: 'Hello California Handyman, not having online booking means you miss easy jobs. I can add a booking system to your site.',
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    success: false, delivered: false, message: 'The request could not be confirmed.',
+  });
+  assert.equal(deliveryCalls, 0);
+});
+
+test('API still delivers flag-only leads (fictional phone, genuine repair text) for human review', async (t) => {
   let deliveryCalls = 0;
   let deliveredText = '';
   const { server, baseUrl } = await startServer({
@@ -242,10 +263,10 @@ test('API delivers suspicious but valid leads with review flags instead of silen
   t.after(() => server.close());
 
   const response = await post(baseUrl, {
-    name: 'Jordan Lee', phone: '(661) 259-0199', email: 'jordan@example.com',
-    zip: '91355', service: 'carpentry', contact_consent: true,
+    name: 'Jamie Rivera', phone: '(201) 555-0123', email: 'jamie@example.com',
+    zip: '91355', service: 'general-repairs', contact_consent: true,
     consent_version: '2026-08-20', form_type: 'contact_form',
-    message: 'Hello California Handyman, not having online booking means you miss easy jobs. I can add a booking system to your site.',
+    message: 'Our interior door sticks and needs to be repaired. Can you provide an estimate?',
   });
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {

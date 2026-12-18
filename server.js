@@ -153,6 +153,15 @@ function assessSpam(input) {
     && /\b(?:seo services|booking software|website redesign|lead generation|marketing partnership)\b/.test(message)
     && /\b(?:contractors?|handymen|business|company|interested|reply|pricing|call)\b/.test(message);
   const promotionalArtifact = /\b(?:complimentary\b.{0,40}\b(?:analysis|audit)|see our (?:lead|marketing) packages?|customer acquisition services?|lead packages?)\b/.test(message);
+  // Directory / catalogue listing pitches (observed live 2026-12-18: a
+  // "travel catalogue" offering to "add your business" through the lead
+  // form). The explicit phrases are unambiguous — a customer never asks to
+  // add/list the business itself — so they score on their own; the softer
+  // catalogue mentions need a seller voice or a sales CTA alongside.
+  const listingPitchExplicit = /\b(?:add|list) your (?:business|company)\b|\bclaim your (?:free )?(?:business )?listing\b|\bfree (?:business )?listing\b/.test(message);
+  const listingPitchSoft = /\bwe run\b.{0,80}\b(?:catalogue|catalog|directory|guide|portal)\b/.test(message)
+    || /\bour\s+(?:travel\s+)?(?:catalogue|catalog|directory|guide|portal)\b/.test(message)
+    || /\bno commission\b/.test(message);
   let score = 0;
   if (topicDetected) score += 2;
   if (sellerDetected && !repairIntent) score += 3;
@@ -161,12 +170,24 @@ function assessSpam(input) {
   if (promotionalUrl && topicDetected) score += 3;
   if (promotionalArtifact && topicDetected) score += 3;
   if (spacedBookingPitch || businessNeedsMarketing || shortPitch || directRankingPitch.test(message)
+      || (listingPitchSoft && (sellerDetected || ctaDetected))
       || (standaloneSalesClause && (ctaDetected || directSellerOffer.test(message)))) score += 6;
   if (repairIntent) score -= 3;
-  const commercialSolicitation = score >= 5;
+  // Explicit listing phrases decide on their own: a customer never asks to
+  // add/list the business itself, and the pitch can borrow repair
+  // vocabulary ("add ... home services directory") that would otherwise
+  // earn the repair-intent discount and stay under the threshold.
+  const commercialSolicitation = score >= 5 || listingPitchExplicit;
 
   if (commercialSolicitation) reasons.push('commercial-solicitation');
-  if (/^(?:1)?555/.test(digits)) reasons.push('fictional-phone');
+  // NANP fictional-use range: any area code + 555 exchange + 0100–0199
+  // (e.g. (201) 555-0123), plus the legacy bare-555 form. Flag only — a
+  // genuine repair text with a mistyped/fake number still goes to a human.
+  const tenDigits = digits.length === 11 && digits.startsWith('1') ? digits.slice(1) : digits;
+  const fictionalPhone = /^(?:1)?555/.test(digits)
+    || (tenDigits.length === 10 && tenDigits.slice(3, 6) === '555'
+      && Number(tenDigits.slice(6)) >= 100 && Number(tenDigits.slice(6)) <= 199);
+  if (fictionalPhone) reasons.push('fictional-phone');
   if (promotionalUrl && commercialSolicitation) reasons.push('promotional-link');
 
   return { blocked: commercialSolicitation, reasons };
@@ -919,6 +940,19 @@ function createApp(options = {}) {
         return;
       }
 
+      // Hard gate (owner's order 2026-12-18): a lead the classifier blocks
+      // as a commercial solicitation is delivered NOWHERE — no owner alert,
+      // no store record, no Beckloop sync, no outbound call. The submitter
+      // gets the same generic failure as the honeypot path, so the gate
+      // cannot be probed. Flag-only assessments (fictional phone on an
+      // otherwise genuine repair text, out-of-area ZIP) still deliver with
+      // review_flags below — a human decides those, a pitch never arrives.
+      if (spamAssessment.blocked) {
+        console.log(`Lead blocked at gate (${spamAssessment.reasons.join(', ')}) for ZIP ${result.lead.zip}`);
+        sendJson(res, 200, { success: false, delivered: false, message: 'The request could not be confirmed.' });
+        return;
+      }
+
       if (!leadRateAllowed(req)) {
         sendJson(res, 429, { success: false, message: 'Too many requests. Please wait a few minutes and try again.' });
         return;
@@ -931,7 +965,7 @@ function createApp(options = {}) {
 
       result.lead.received_at = new Date().toISOString();
       result.lead.review_flags = [
-        ...(spamAssessment.blocked ? spamAssessment.reasons : []),
+        ...spamAssessment.reasons,
         ...(result.lead.service_area_eligible === false ? ['out-of-area'] : []),
       ];
 
