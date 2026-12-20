@@ -279,12 +279,18 @@ function modalTailIsPitch(rawTail) {
             // "consulting and training room" — so the walk
             // continues and the segment's own head decides
             // (Terra, round 27).
+            // The peek steps over EVERYTHING indecisive —
+            // articles, adjectives of any kind, noun modifiers
+            // ("conference room") — because modifiers are an open
+            // class; it stops only at a decisive word: a place
+            // head, a good word, a boundary or a new coordination
+            // (Terra, round 28).
             let j = k + connLen;
             while (j < words.length) {
               const wj = words[j] ?? "";
               if (PLACE_HEAD_RE.test(wj) || HEAD_GOOD_RE.test(wj) || /^(?:support|sales|marketing|seo|team|experts|specialists|professionals|agency)$/.test(wj)) break;
-              if (/(?:ed)$/.test(wj) || /ly$/.test(wj) || /^(?:very|also|just|really|now|then|here|there|all|more|much|many|such|other|another|additional|same|new|local|professional|high|top|best|great|full|complete|custom|digital|online|social|strategic|creative|integrated|dedicated|experienced|certified|licensed|insured|trusted|reliable|affordable|exclusive|premium|qualified|selected|carefully)$/.test(wj)) { j++; continue; }
-              break;
+              if (/^(?:for|to|with|in|of|on|at|that|which|who|and|plus|as|together|along)$/.test(wj)) break;
+              j++;
             }
             const peek = words[j] ?? "";
             if (lastNounWasHeadGood && PLACE_HEAD_RE.test(peek)) andAfterGood = true;
