@@ -351,7 +351,19 @@ function modalTailIsPitch(rawTail) {
                           // offices").
                           let vc = "";
                           for (const t of toks) { if (/ly$/.test(t ?? "")) continue; vc = t ?? ""; break; }
-                          if (progressive && /ing$/.test(vc) && !/^(?:nearby|adjacent|neighbouring|neighboring|surrounding|adjoining|connected|attached|existing|remaining|standing|prevailing)$/.test(vc)) { audiencePredicate = true; break; }
+                          // In a progressive clause a coordinated
+                          // -ing form is a second predicate when
+                          // it is an action verb or takes a
+                          // non-place object; a stative -ing form
+                          // directly before a place noun is its
+                          // adjective, an open class ("outlying /
+                          // connecting / surviving offices").
+                          if (progressive && /ing$/.test(vc)) {
+                            const vcAt = toks.indexOf(vc);
+                            const placeFollows = toks.slice(vcAt + 1, vcAt + 3).some((t) => PLACE_HEAD_RE.test(t ?? ""));
+                            const actionVerb = /^(?:sell|offer|open|rent|leas|generat|market|promot|launch|build|develop|expand|operat|manag|provid|deliver|supply|recruit|hir)/.test(vc);
+                            if (actionVerb || !placeFollows) { audiencePredicate = true; break; }
+                          }
                           let phrase = false;
                           for (let q = 0; q < Math.min(3, toks.length); q++) { const t = toks[q] ?? ""; if (PLACE_HEAD_RE.test(t)) { phrase = true; break; } if (/^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens|sell|sells|offer|offers|generate|generates)$/.test(t)) break; }
                           if (phrase) continue;
