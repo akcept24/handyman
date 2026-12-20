@@ -12,6 +12,8 @@ const obviousSpam = [
   'I help local businesses improve SEO and attract customers.',
   'I help local cleaning businesses improve SEO and attract customers.',
   'Please do not add your business to any directory. Add your business to our directory.',
+  'We can send more customers to your business every week.',
+  'We can provide marketing services for contractors.',
   'Would you be interested in a new booking platform for your company?',
   'Would you be interested in improving your Google rankings?',
   'Can I send you a proposal for a booking system?',
@@ -74,6 +76,10 @@ const obviousSpam = [
 ];
 
 const legitimateLeads = [
+  'Found you on Google. We can send a report of the damage and photos. Please send pricing.',
+  'Found you on Google. We can send the customer address and access details. Please send pricing.',
+  'Found you on Google. We can send your proposal back with photos. Please send pricing.',
+  'Found you on Google. We can send examples of the landscaping I want. Please send pricing.',
   'Found you on Google. We can send photos of the lawn and report the damage. Please send pricing.',
   'Found you on Google. We can send photos of the apartment for your proposal. Please send pricing.',
   'Found you on Google. We can provide access to the customer property. Please send pricing.',

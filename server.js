@@ -125,6 +125,28 @@ function assessSpam(input) {
   return { blocked, reasons: [...reasons] };
 }
 
+// The object of a modal send/provide decides who is talking
+// (Terra, rounds 4–8): a pitch sends leads, customers, bookings,
+// marketing, or its own sales collateral (a proposal, a bare report,
+// examples of OUR work). A customer sends photos, access, the job
+// address, a report OF THE DAMAGE, or the business's own proposal
+// back. Word-presence and word-position rules both failed on
+// customer senses of report/proposal/customer; the first content
+// word after the verb, with three explicit customer exceptions,
+// is the discriminator that holds.
+function modalTailIsPitch(tail) {
+  if (/\byour\s+proposal\s+back\b/.test(tail)) return false;
+  if (/\bcustomer\s+(?:address|property|home|house|location)\b/.test(tail)) return false;
+  if (/\breport\s+of\s+the\s+(?:damage|problem|issue|work|leak)\b/.test(tail)) return false;
+  if (/\bexamples?\s+of\s+(?:the|my)\b/.test(tail)) return false;
+  const words = tail
+    .trim()
+    .split(/\s+/)
+    .filter(w => !/^(?:you|us|a|an|the|our|your|my|more|some|free)$/.test(w));
+  const first = words[0] ?? '';
+  return /^(?:leads?|customers?|clients?|bookings?|sales|marketing|seo|proposals?|portfolio|brochure|flyer|audit|examples?|report)$/.test(first);
+}
+
 function assessSpamWindow(input) {
   const message = normalizeSpamText(input?.message);
   const compact = message.replace(/[^a-z0-9]+/g, '');
@@ -154,9 +176,8 @@ function assessSpamWindow(input) {
   // object does not count as seller voice (Terra, round 4).
   // "We can provide access to the property" / "We can send photos of
   // the lawn" is a customer arranging the visit, not a seller: a modal
-  // whose only seller verb is send/provide with a visit-logistics
-  // object (photos, access, keys...) and no pitch object does not
-  // count as seller voice (Terra, rounds 4–5).
+  // whose only seller verb is send/provide counts as seller voice
+  // only when its object is a pitch object (modalTailIsPitch).
   let sellerVoiceSuppressed = false;
   if (sellerModalMatch && sellerModalMatch.index !== undefined && !sellerDirect.test(message)) {
     const verb = sellerModalMatch[1];
@@ -165,16 +186,7 @@ function assessSpamWindow(input) {
         sellerModalMatch.index + sellerModalMatch[0].length,
         sellerModalMatch.index + sellerModalMatch[0].length + 50,
       );
-      // Position decides: if the logistics object comes first, the
-      // sender is talking about the visit ("send photos ... and
-      // report the damage", "provide access to the customer
-      // property"); a pitch object only vetoes when it leads
-      // ("send a proposal ..."). Word-presence alone kept
-      // false-blocking customers on report/proposal/customer
-      // used in customer senses (Terra, round 7).
-      const logisticsIdx = tail.search(/\b(?:photos?|pictures?|videos?|access|keys?|entry|entrance|parking|address|information|details)\b/);
-      const pitchIdx = tail.search(/\b(?:proposal|report|audit|portfolio|marketing|seo|leads?|customers?)\b/);
-      sellerVoiceSuppressed = logisticsIdx >= 0 && (pitchIdx < 0 || logisticsIdx < pitchIdx);
+      sellerVoiceSuppressed = !modalTailIsPitch(tail);
     }
   }
   const directSellerOffer = /\b(?:i|we|our agency|our company|our team)\s+(?:sell|provide|offer)\b/;
