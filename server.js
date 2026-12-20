@@ -279,6 +279,7 @@ function modalTailIsPitch(rawTail) {
                 // while "who need more work here" still names
                 // the audience (Terra, rounds 31-33).
                 let head = "";
+                let fallbackHead = "";
                 let relClause = false;
                 let locativeClause = false;
                 const segWords = [];
@@ -289,8 +290,9 @@ function modalTailIsPitch(rawTail) {
                   if (/^(?:for|to|with|in|of|on|at)$/.test(wj)) break;
                   // Place and work heads first: "building" is a
                   // noun despite its -ing ending.
-                  if (PLACE_HEAD_RE.test(wj) || /^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation)$/.test(wj)) { head = wj; continue; }
-                  if (/^(?:the|a|an|your|our|my|their|its|this|these|those)$/.test(wj) || /ly$/.test(wj) || /(?:ed|ing)$/.test(wj)) continue;
+                  if (PLACE_HEAD_RE.test(wj) || /^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation|upgrades?|replacement|maintenance|inspection|estimates?|appointments?|visit|session|consultation|checkup)$/.test(wj)) { head = wj; continue; }
+                  if (/^(?:the|a|an|your|our|my|their|its|this|these|those)$/.test(wj) || /ly$/.test(wj)) continue;
+                  if (/(?:ed|ing)$/.test(wj)) { fallbackHead = wj; continue; }
                   head = wj;
                 }
                 // Locative anchor: the clause's MAIN verb is
@@ -303,12 +305,13 @@ function modalTailIsPitch(rawTail) {
                   while (v < segWords.length && /^(?:are|is|was|were|be|been|do|does|did|have|has|had|very|also|just|really)$/.test(segWords[v])) v++;
                   const mainVerb = segWords[v] ?? "";
                   if (/^(?:work|works|working|based|located|operate|operates|operating|live|lives|living|sit|sits|headquartered|stationed)$/.test(mainVerb)) {
-                    for (let j = v + 1; j < Math.min(v + 3, segWords.length); j++) {
+                    for (let j = v + 1; j < segWords.length; j++) {
                       if (/^(?:here|there)$/.test(segWords[j])) locativeClause = true;
                     }
                   }
                 }
-                if (head && !PLACE_HEAD_RE.test(head) && !/^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation)$/.test(head)) {
+                if (!head) head = fallbackHead;
+                if (head && !PLACE_HEAD_RE.test(head) && !/^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation|upgrades?|replacement|maintenance|inspection|estimates?|appointments?|visit|session|consultation|checkup)$/.test(head)) {
                   if (!relClause || !locativeClause) audienceOrGoodAfterPlace = true;
                 }
               }
