@@ -134,17 +134,29 @@ function assessSpam(input) {
 // customer senses of report/proposal/customer; the first content
 // word after the verb, with three explicit customer exceptions,
 // is the discriminator that holds.
-function modalTailIsPitch(tail) {
+function modalTailIsPitch(rawTail) {
+  // Only the modal's OWN clause counts: an exception phrase in the
+  // NEXT sentence ("...leads for contractors. Customer address is
+  // required.") must not suppress this modal (Terra, round 10).
+  const tail = rawTail.split(/[.!?;]/)[0] ?? '';
   if (/\byour\s+proposal\s+back\b/.test(tail)) return false;
   if (/\bcustomer\s+(?:address|property|home|house|location)\b/.test(tail)) return false;
   if (/\breport\s+of\s+the\s+(?:damage|problem|issue|work|leak)\b/.test(tail)) return false;
   if (/\bexamples?\s+of\s+(?:the|my)\b/.test(tail)) return false;
+  // Among the first few content words, whichever object family shows
+  // up first decides — enumerating pitch adjectives ("highly
+  // qualified leads", "high quality leads") can never be complete,
+  // so adjectives are simply content words the scan steps over
+  // until it meets an object from either family (Terra, round 10).
   const words = tail
     .trim()
     .split(/\s+/)
-    .filter(w => !/^(?:you|us|a|an|the|our|your|my|more|some|free|additional|qualified|exclusive|targeted|fresh|local|new|real|genuine|hot|premium|guaranteed|verified)$/.test(w));
-  const first = words[0] ?? '';
-  return /^(?:leads?|customers?|clients?|bookings?|sales|marketing|seo|proposals?|portfolio|brochure|flyer|audit|examples?|report)$/.test(first);
+    .filter(w => !/^(?:you|us|a|an|the|our|your|my|more|some|free)$/.test(w));
+  for (const w of words.slice(0, 4)) {
+    if (/^(?:leads?|customers?|clients?|bookings?|sales|marketing|seo|proposals?|portfolio|brochure|flyer|audit|examples?|report)$/.test(w)) return true;
+    if (/^(?:photos?|pictures?|videos?|access|keys?|entry|entrance|parking|address|details|information)$/.test(w)) return false;
+  }
+  return false;
 }
 
 function assessSpamWindow(input) {
