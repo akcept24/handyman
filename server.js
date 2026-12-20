@@ -328,11 +328,26 @@ function modalTailIsPitch(rawTail) {
                         for (let q = j + 1; q < segWords.length; q++) { const t = segWords[q] ?? ""; if (/^(?:the|a|an|very|also|just|really)$/.test(t)) continue; if (!nx) { nx = t; continue; } nx2 = t; break; }
                         if (/^(?:work|works|working|based|located|operate|operates|operating|live|lives|living|sit|sits|headquartered|stationed)$/.test(nx)) continue;
                         if (/^(?:are|is|was|were|be|been)$/.test(nx) && /^(?:based|located|headquartered|stationed|working|operating|living|sitting)$/.test(nx2)) continue;
-                        // An adjective before a place noun is a
-                        // noun phrase, not a predicate ("and
-                        // adjoining offices"); third-person -s
-                        // forms are verbs ("and sells services").
-                        if (PLACE_HEAD_RE.test(nx2) && !/^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens|sell|sells|offer|offers|generate|generates)$/.test(nx) && (/(?:ing|ed)$/.test(nx) || /^(?:nearby|adjacent|neighbouring|neighboring|surrounding|adjoining|connected|attached)$/.test(nx))) continue;
+                        // A coordinated noun phrase keeps the
+                        // clause local: adjectives and adverbs
+                        // before a place noun are a phrase, not
+                        // a predicate ("and newly renovated
+                        // offices", "and modern offices") —
+                        // unless the clause's own predicate is
+                        // progressive, where a shared auxiliary
+                        // makes a following -ing form a second
+                        // predicate ("are working here and
+                        // selling offices").
+                        {
+                          const toks = [];
+                          for (let q = j + 1; q < segWords.length && toks.length < 4; q++) { const t = segWords[q] ?? ""; if (/^(?:the|a|an)$/.test(t)) continue; toks.push(t); }
+                          let progressive = false;
+                          for (let q = 0; q + 1 < j; q++) { if (/^(?:are|is|was|were|be|been|am)$/.test(segWords[q] ?? "") && /ing$/.test(segWords[q + 1] ?? "")) progressive = true; }
+                          if (progressive && /ing$/.test(toks[0] ?? "")) { audiencePredicate = true; break; }
+                          let phrase = false;
+                          for (let q = 0; q < Math.min(3, toks.length); q++) { const t = toks[q] ?? ""; if (PLACE_HEAD_RE.test(t)) { phrase = true; break; } if (/^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens|sell|sells|offer|offers|generate|generates)$/.test(t)) break; }
+                          if (phrase) continue;
+                        }
                         if (/^(?:are|is|was|were|be|been|will|would|can|could|shall|should|may|might|do|does|did|have|has|had)$/.test(nx) || /(?:ing|ed)$/.test(nx) || /^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens)$/.test(nx) || (!PLACE_HEAD_RE.test(nx) && !/^(?:sales|marketing|seo|services?|offices?|space|spaces|team|staff|support|customers?|clients?|contractors?|business|businesses|companies|company|people|owners?|residents?|tenants?|workers?|leads|jobs?|work|revenue|operations|facilities|premises|headquarters)$/.test(nx) && !/(?:tion|sion|ness|ment|ity)$/.test(nx))) { audiencePredicate = true; break; }
                         continue;
                       }
