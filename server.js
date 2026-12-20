@@ -284,6 +284,7 @@ function modalTailIsPitch(rawTail) {
                 let fallbackAt = -1;
                 let relClause = false;
                 let locativeClause = false;
+                let audiencePredicate = false;
                 const segWords = [];
                 for (let j = k + 1; j < words.length; j++) {
                   const wj = words[j] ?? "";
@@ -309,25 +310,43 @@ function modalTailIsPitch(rawTail) {
                   if (/^(?:work|works|working|based|located|operate|operates|operating|live|lives|living|sit|sits|headquartered|stationed)$/.test(mainVerb)) {
                     for (let j = v + 1; j < segWords.length; j++) {
                       const sw = segWords[j] ?? "";
-                      if (/^(?:but|and|or|yet|nor|so|need|needs|needed|want|wants|wanted|seek|seeks|seeking|require|requires|required|hope|hopes|hoped|plan|plans|planned|looking|rent|rents|renting|lease|leases|buy|buys|hire|hires|open|opens)$/.test(sw)) break;
+                      // A second, non-place predicate anywhere
+                      // in the clause makes it an audience
+                      // description after all ("work here or
+                      // need more work") — the anchor only holds
+                      // for a purely place-bound clause.
+                      if (/^(?:need|needs|needed|want|wants|wanted|seek|seeks|seeking|require|requires|required|hope|hopes|hoped|plan|plans|planned|rent|rents|renting|lease|leases|buy|buys|hire|hires)$/.test(sw)) { audiencePredicate = true; break; }
+                      if (/^(?:but|and|or|yet|nor|so)$/.test(sw)) {
+                        let nx = "";
+                        for (let q = j + 1; q < segWords.length; q++) { const t = segWords[q] ?? ""; if (!/^(?:the|a|an|very|also|just|really)$/.test(t)) { nx = t; break; } }
+                        if (/^(?:work|works|working|based|located|operate|operates|operating|live|lives|living|sit|sits|headquartered|stationed)$/.test(nx)) continue;
+                        if (nx) { audiencePredicate = true; break; }
+                        continue;
+                      }
                       if (/(?:ing|ed)$/.test(sw) && !PLACE_HEAD_RE.test(sw)) {
                         // A participle directly before a place noun
                         // is its adjective ("the renovated building
                         // here"), not a new predicate.
                         if (/ed$/.test(sw) && PLACE_HEAD_RE.test(segWords[j + 1] ?? "")) continue;
-                        break;
+                        audiencePredicate = true; break;
                       }
                       if (/^(?:here|there)$/.test(sw)) locativeClause = true;
                       // A place phrase anchors the same way
-                      // ("who work in the renovated building").
+                      // ("who work in the renovated building"):
+                      // scan past articles, adverbs and
+                      // participles to the phrase's noun.
                       if (/^(?:in|at|on)$/.test(sw)) {
-                        for (let q = j + 1; q < Math.min(j + 3, segWords.length); q++) {
-                          if (PLACE_HEAD_RE.test(segWords[q] ?? "")) locativeClause = true;
+                        for (let q = j + 1; q < Math.min(j + 7, segWords.length); q++) {
+                          const qw = segWords[q] ?? "";
+                          if (PLACE_HEAD_RE.test(qw)) { locativeClause = true; break; }
+                          if (/^(?:the|a|an|your|our|my|their|its|this|these|those|very|newly|recently|just|also)$/.test(qw) || /ly$/.test(qw) || /(?:ed|ing)$/.test(qw)) continue;
+                          break;
                         }
                       }
                     }
                   }
                 }
+                if (audiencePredicate) locativeClause = false;
                 if (fallbackAt > headAt) head = fallbackHead;
                 if (head && !PLACE_HEAD_RE.test(head) && !/ing$/.test(head) && !/^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation|upgrades?|replacement|maintenance|inspection|estimates?|appointments?|visit|session|consultation|checkup|damage|fault|faults|issue|issues|problem|problems|leak|leaks|breakdown|failure|outage|emergency|pipe|pipes|crack|cracks|faucet|faucets|toilet|toilets|sink|sinks|drain|drains|heater|heaters|furnace|boiler|pump|pumps|valve|valves|roof|roofs|panel|panels|shower|showers|window|windows|gutter|gutters|tile|tiles)$/.test(head)) {
                   if (!relClause || !locativeClause) audienceOrGoodAfterPlace = true;
@@ -471,7 +490,7 @@ function assessSpamWindow(input) {
   for (const m of message.matchAll(sellerModalRe)) {
     const verb = m[1];
     if (verb === 'send' || verb === 'provide') {
-      const tail = message.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 120);
+      const tail = message.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 240);
       if (modalTailIsPitch(tail)) {
         anySellerModal = true;
         break;
