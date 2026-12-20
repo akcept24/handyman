@@ -131,9 +131,9 @@ function assessSpamWindow(input) {
   const digits = clean(input?.phone, 30).replace(/\D/g, '');
   const reasons = [];
 
-  const physicalObject = /\b(?:door|gate|fence|shel(?:f|ves|ving)|cabinet|wall|ceiling|drywall|furniture|desk|table|chair|bed|fan|garbage disposal|disposal|tv|monitor|tablet|display|kiosk|bracket|faucet|sink|toilet|trim|baseboard|window|curtain|rod|sign|fixture|light|lock|hinge|closer|outlet cover|room|office|studio|garage|home|apartment|damage|washing machine|dryer|dishwasher|refrigerator|fridge|oven|stove|water heater|air conditioner|furnace|pipes?|drain|leak|deep cleaning|house cleaning|home cleaning)\b/;
-  const strongPhysicalObject = /\b(?:door|gate|fence|shel(?:f|ves|ving)|cabinet|wall|ceiling|drywall|furniture|desk|table|chair|bed|fan|garbage disposal|disposal|tv|monitor|tablet|display|kiosk|bracket|faucet|sink|toilet|trim|baseboard|window|curtain|rod|sign|fixture|light|lock|hinge|closer|outlet cover|damage|washing machine|dryer|dishwasher|refrigerator|fridge|oven|stove|water heater|air conditioner|furnace|pipes?|drain|leak|deep cleaning|house cleaning|home cleaning)\b/;
-  const physicalAction = /\b(?:repair(?:s|ed|ing)?|fix(?:es|ed|ing)?|install(?:ation|ations|ed|ing)?|mount(?:ed|ing)?|assembl(?:y|ies|e|ed|ing)|paint(?:ed|ing)?|patch(?:ed|ing)?|anchor(?:ed|ing)?|replac(?:ement|ements|e|ed|ing)|hang|hung|adjust(?:ed|ing)?|remount(?:ed|ing)?|build|built|add|adding|set up|clean(?:s|ed|ing)?|leak(?:s|ed|ing))\b/;
+  const physicalObject = /\b(?:door|gate|fence|shel(?:f|ves|ving)|cabinet|wall|ceiling|drywall|furniture|desk|table|chair|bed|fan|garbage disposal|disposal|tv|monitor|tablet|display|kiosk|bracket|faucet|sink|toilet|trim|baseboard|window|curtain|rod|sign|fixture|light|lock|hinge|closer|outlet cover|room|office|studio|garage|home|apartment|damage|washing machine|dryer|dishwasher|refrigerator|fridge|oven|stove|water heater|air conditioner|furnace|pipes?|drain|leak|deep cleaning|house cleaning|home cleaning|lawn|gutters|yard)\b/;
+  const strongPhysicalObject = /\b(?:door|gate|fence|shel(?:f|ves|ving)|cabinet|wall|ceiling|drywall|furniture|desk|table|chair|bed|fan|garbage disposal|disposal|tv|monitor|tablet|display|kiosk|bracket|faucet|sink|toilet|trim|baseboard|window|curtain|rod|sign|fixture|light|lock|hinge|closer|outlet cover|damage|washing machine|dryer|dishwasher|refrigerator|fridge|oven|stove|water heater|air conditioner|furnace|pipes?|drain|leak|deep cleaning|house cleaning|home cleaning|lawn|gutters|yard)\b/;
+  const physicalAction = /\b(?:repair(?:s|ed|ing)?|fix(?:es|ed|ing)?|install(?:ation|ations|ed|ing)?|mount(?:ed|ing)?|assembl(?:y|ies|e|ed|ing)|paint(?:ed|ing)?|patch(?:ed|ing)?|anchor(?:ed|ing)?|replac(?:ement|ements|e|ed|ing)|hang|hung|adjust(?:ed|ing)?|remount(?:ed|ing)?|build|built|add|adding|set up|clean(?:s|ed|ing)?|leak(?:s|ed|ing)|mow(?:s|ed|ing)?)\b/;
   const digitalOnlyInstallation = /\b(?:build|create|design|redesign|improve|optimize)\s+(?:your\s+)?websites?\b|\b(?:install|add)\b.{0,40}\b(?:software|booking system|online booking)\b/.test(message)
     && !strongPhysicalObject.test(message);
   const repairIntent = physicalObject.test(message) && physicalAction.test(message) && !digitalOnlyInstallation;
@@ -152,10 +152,24 @@ function assessSpamWindow(input) {
   // customer arranging the visit, not a seller offering a service: a
   // modal whose only seller verb is "provide" with a visit-logistics
   // object does not count as seller voice (Terra, round 4).
-  const buyerProvide = /\bprovide\s+(?:you\s+)?(?:with\s+)?(?:access|keys?|entry|entrance|parking|the address|photos?|pictures?|videos?|information|details)\b/.test(message);
-  const sellerVoiceSuppressed = Boolean(
-    sellerModalMatch && sellerModalMatch[1] === 'provide' && buyerProvide && !sellerDirect.test(message),
-  );
+  // "We can provide access to the property" / "We can send photos of
+  // the lawn" is a customer arranging the visit, not a seller: a modal
+  // whose only seller verb is send/provide with a visit-logistics
+  // object (photos, access, keys...) and no pitch object does not
+  // count as seller voice (Terra, rounds 4–5).
+  let sellerVoiceSuppressed = false;
+  if (sellerModalMatch && sellerModalMatch.index !== undefined && !sellerDirect.test(message)) {
+    const verb = sellerModalMatch[1];
+    if (verb === 'provide' || verb === 'send') {
+      const tail = message.slice(
+        sellerModalMatch.index + sellerModalMatch[0].length,
+        sellerModalMatch.index + sellerModalMatch[0].length + 50,
+      );
+      const logistics = /\b(?:photos?|pictures?|videos?|access|keys?|entry|entrance|parking|address|information|details)\b/.test(tail);
+      const pitchObject = /\b(?:proposal|report|audit|examples?|portfolio|marketing|seo|leads?|customers?|bookings?)\b/.test(tail);
+      sellerVoiceSuppressed = logistics && !pitchObject;
+    }
+  }
   const directSellerOffer = /\b(?:i|we|our agency|our company|our team)\s+(?:sell|provide|offer)\b/;
   const salesCta = /\b(?:would you be interested|are you interested|interested\??|can i send|may i send|contact us|learn more|email me(?: for (?:details|pricing))?|reply(?: for| if)?|send (?:you )?(?:a )?(?:proposal|pricing|examples|details)|book a quick call|quick call|free (?:website )?(?:audit|report)|complimentary (?:audit|analysis)|proposal|pricing|pay per lead|guarantee|let us|get more customers|more customers|grow(?:ing)? your (?:business|customer base)|miss out on|lost jobs|loses jobs|costs you customers|competitors rank|convert more visitors|discuss more customers)\b/;
   const b2bTarget = /\b(?:for (?:your|the) (?:business|company|website|site|handyman|contractor)|for contractors|for handymen|service businesses|home service companies)\b/;
@@ -177,8 +191,12 @@ function assessSpamWindow(input) {
   // buyer-side "send pricing / send details" is deliberately NOT here:
   // a customer asking for a quote uses the same words, and that request
   // alone must never act as the seller signal (Terra rounds 1–2).
-  const offerCta = /\b(?:contact us|learn more|email me(?: for (?:details|pricing))?|reply(?: for| if)|send (?:you )?(?:a )?(?:proposal|examples)|book a quick call|quick call|free (?:website )?(?:audit|report)|complimentary (?:audit|analysis)|pay per lead|guarantee|let us\b(?!\s+know)|get more customers|more customers|grow(?:ing)? your (?:business|customer base)|miss out on|lost jobs|loses jobs|costs you customers|competitors rank|convert more visitors|discuss more customers)\b/;
-  const compactOfferCta = /(?:replyfor|sendproposal|sendexamples|quickcall|freeaudit|freewebsiteaudit|freereport|complimentaryanalysis|payperlead|growyourbusiness|missouton|lostjobs|losesjobs|costsyoucustomers|convertmorevisitors|getmorecustomers|morecustomers)/;
+  const offerCta = /\b(?:contact us|learn more|email me(?: for (?:details|pricing))?|reply(?: for| if)|send (?:you )?(?:a )?proposal|book a quick call|quick call|free (?:website )?(?:audit|report)|complimentary (?:audit|analysis)|pay per lead|guarantee|let us\b(?!\s+know)|get more customers|more customers|grow(?:ing)? your (?:business|customer base)|miss out on|lost jobs|loses jobs|costs you customers|competitors rank|convert more visitors|discuss more customers)\b/;
+  const compactOfferCta = /(?:replyfor|sendproposal|examplesofour|quickcall|freeaudit|freewebsiteaudit|freereport|complimentaryanalysis|payperlead|growyourbusiness|missouton|lostjobs|losesjobs|costsyoucustomers|convertmorevisitors|getmorecustomers|morecustomers)/;
+  // "Send examples of OUR work" is a pitch; "send examples of the
+  // landscaping I want" is a customer showing the desired result —
+  // examples count only when they are the sender's own (Terra, r5).
+  const sendOffer = /\bsend\s+(?:you\s+)?(?:a\s+)?(?:proposal|examples?\s+of\s+our|our\s+examples?)\b/.test(message);
   // "Can I send..." is an offer only when what is sent is a pitch
   // object (proposal, report, examples, marketing material) — a
   // customer sending photos or videos of the job is not pitching
@@ -187,17 +205,18 @@ function assessSpamWindow(input) {
   let canSendOffer = false;
   if (canSendMatch && canSendMatch.index !== undefined) {
     const after = message.slice(canSendMatch.index, canSendMatch.index + 60);
-    canSendOffer = /\b(?:proposal|examples?|report|audit|portfolio|brochure|flyer|marketing|seo|lead)/.test(after)
+    canSendOffer = (/\b(?:proposal|report|audit|portfolio|brochure|flyer|marketing|seo|lead)/.test(after)
+        || /\bexamples?\s+of\s+our\b/.test(after) || /\bour\s+examples?\b/.test(after))
       && !/\b(?:photos?|pictures?|videos?|access|keys?|address|information|details of)/.test(after);
   }
   const compactCanSendIdx = compact.search(/(?:canisend|mayisend)/);
   let compactCanSendOffer = false;
   if (compactCanSendIdx >= 0) {
     const tail = compact.slice(compactCanSendIdx, compactCanSendIdx + 60);
-    compactCanSendOffer = /(?:proposal|examples|report|audit|portfolio|brochure|flyer|marketing|seo|lead)/.test(tail)
+    compactCanSendOffer = (/(?:proposal|report|audit|portfolio|brochure|flyer|marketing|seo|lead|examplesofour|ourexamples)/.test(tail))
       && !/(?:photos|pictures|videos|access|keys|address|information)/.test(tail);
   }
-  const offerDetected = offerCta.test(message) || compactOfferCta.test(compact) || canSendOffer || compactCanSendOffer;
+  const offerDetected = offerCta.test(message) || compactOfferCta.test(compact) || canSendOffer || compactCanSendOffer || sendOffer;
   // Interest phrases ("are you interested") are seller signals ONLY
   // when the thing offered is not a service need: a customer asks "are
   // you interested in cleaning my gutters?" too. So an interest phrase
@@ -218,7 +237,7 @@ function assessSpamWindow(input) {
   let compactInterestDetected = false;
   if (compactInterestIdx >= 0 && topicDetected) {
     const tail = compact.slice(compactInterestIdx, compactInterestIdx + 60);
-    compactInterestDetected = !/(?:clean|repair|fix|install|mount|paint|leak|drain|pipe|sink|toilet|door|wall|fence|gate|shelf|cabinet|furniture|gutter|roof|floor|tile|drywall|washer|dryer|fridge|oven|plumb|electric|mow|tree|pool|garage|ceiling|window|curtain|lock|fan|light)/.test(tail);
+    compactInterestDetected = !/(?:clean|repair|fix|install|mount|paint|leak|drain|pipe|sink|toilet|door|wall|fence|gate|shelf|cabinet|furniture|gutter|lawn|yard|roof|floor|tile|drywall|washer|dryer|fridge|oven|plumb|electric|mow|tree|pool|garage|ceiling|window|curtain|lock|fan|light)/.test(tail);
   }
   const standaloneSalesClause = message.split(/[.!?;\n]+/).some(clause => {
     const clauseCompact = clause.replace(/[^a-z0-9]+/g, '');
