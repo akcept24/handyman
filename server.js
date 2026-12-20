@@ -350,7 +350,7 @@ function modalTailIsPitch(rawTail) {
                           // a progressive clause ("and adjoining
                           // offices").
                           let vc = "";
-                          for (const t of toks) { if (/ly$/.test(t ?? "")) continue; vc = t ?? ""; break; }
+                          for (const t of toks) { if (/ly$/.test(t ?? "") || /^(?:very|so|too|quite|rather|pretty|really|just|also|extremely|highly)$/.test(t ?? "")) continue; vc = t ?? ""; break; }
                           // In a progressive clause a coordinated
                           // -ing form is a second predicate when
                           // it is an action verb or takes a
@@ -376,7 +376,20 @@ function modalTailIsPitch(rawTail) {
                             // tail text itself: an article (plus
                             // an optional adverb) right before the
                             // form anchors a noun phrase.
-                            const articleAnchored = new RegExp("\\b(?:the|a|an) (?:\\w+ly )?" + vc + "\\b").test(tail);
+                            // Both checks are scoped to the
+                            // window between THIS conjunction and
+                            // the form: the tail-wide search let
+                            // another group's article speak for
+                            // this one (Terra, round 50).
+                            let conjN = 0;
+                            for (let q = 0; q <= j; q++) { if (/^(?:but|and|or|yet|nor|so)$/.test(segWords[q] ?? "")) conjN++; }
+                            let clauseText = tail.slice(Math.max(0, tail.indexOf(head)));
+                            let winStart = 0;
+                            { let seen = 0; const re = / (?:but|and|or|yet|nor|so) /g; let mm; while ((mm = re.exec(clauseText)) !== null) { seen++; if (seen === conjN) { winStart = mm.index + mm[0].length; break; } } }
+                            const winText = clauseText.slice(winStart);
+                            const vcIdx = winText.search(new RegExp("\\b" + vc + "\\b"));
+                            const beforeVc = vcIdx >= 0 ? winText.slice(0, vcIdx).trimEnd() : "";
+                            const articleAnchored = /(?:the|a|an)(?: \w+){0,3}$/.test(beforeVc);
                             const adverbBefore = !articleAnchored && toks.slice(0, vcAt).some((t) => /ly$/.test(t ?? ""));
                             // Object markers are read on the RAW
                             // segment (toks drops articles): a
@@ -389,11 +402,12 @@ function modalTailIsPitch(rawTail) {
                             for (let q = j + 1; q < segWords.length; q++) { if ((segWords[q] ?? "") === vc) { vcRaw = q; break; } }
                             const afterVc = vcRaw >= 0 ? (segWords[vcRaw + 1] ?? "") : "";
                             const possessiveAfter = /^(?:their|our|your|his|her|its)$/.test(afterVc);
-                            const objectMarkerAfter = /^(?:several|any|many|few|all|both|each|two|three|four|five)$/.test(afterVc) || new RegExp("\\b" + vc + " (?:the|a|an) \\w").test(tail);
+                            const afterVcText = vcIdx >= 0 ? (winText.slice(vcIdx + vc.length).trimStart().split(/\s+/)[0] ?? "") : "";
+                            const objectMarkerAfter = /^(?:several|any|many|few|all|both|each|two|three|four|five)$/.test(afterVc) || /^(?:the|a|an|these|those|this|that)$/.test(afterVcText);
                             if (actionVerb || !placeFollows || adverbBefore || possessiveAfter || objectMarkerAfter) { audiencePredicate = true; break; }
                           }
                           let phrase = false;
-                          for (let q = 0; q < Math.min(3, toks.length); q++) { const t = toks[q] ?? ""; if (PLACE_HEAD_RE.test(t)) { phrase = true; break; } if (/^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens|sell|sells|offer|offers|generate|generates)$/.test(t)) break; }
+                          for (let q = 0; q < toks.length; q++) { const t = toks[q] ?? ""; if (PLACE_HEAD_RE.test(t)) { phrase = true; break; } if (/^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens|sell|sells|offer|offers|generate|generates)$/.test(t)) break; }
                           if (phrase) continue;
                         }
                         if (/^(?:are|is|was|were|be|been|will|would|can|could|shall|should|may|might|do|does|did|have|has|had)$/.test(nx) || /(?:ing|ed)$/.test(nx) || /^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens)$/.test(nx) || (!PLACE_HEAD_RE.test(nx) && !/^(?:sales|marketing|seo|services?|offices?|space|spaces|team|staff|support|customers?|clients?|contractors?|business|businesses|companies|company|people|owners?|residents?|tenants?|workers?|leads|jobs?|work|revenue|operations|facilities|premises|headquarters)$/.test(nx) && !/(?:tion|sion|ness|ment|ity)$/.test(nx))) { audiencePredicate = true; break; }
