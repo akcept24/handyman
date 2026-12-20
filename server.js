@@ -182,7 +182,16 @@ function modalTailIsPitch(rawTail) {
     // candidate at all.
     let candidate = strongRe.test(w) || isCustomerWord;
     if (candidate && (words[i - 1] ?? "") === "of") candidate = false;
-    if (candidate && (w === "leads" || w === "lead")) {
+    // Object position: the clause's first object, or a later
+    // object coordinated with it ("and" / "plus" / "as well as").
+    // The leads-verb guard applies only OUTSIDE object positions:
+    // in object position "send leads to plumbers" is always the
+    // good (trades are an open set too), while a verb-leads lives
+    // in a subordinate phrase after the real object, where it is
+    // ignored anyway (Terra, round 19).
+    const coordinated = firstObjectPos >= 0 && /(?:\band\b|\bplus\b|as well as)/.test(tail.slice(firstObjectPos, at));
+    const isObjectPosition = firstObjectPos < 0 || coordinated;
+    if (candidate && !isObjectPosition && (w === "leads" || w === "lead")) {
       // Verb-leads runs along a preposition to a concrete noun;
       // it is the seller good only when the destination is a
       // pitch audience or outcome (contractors, customers, sales,
@@ -210,8 +219,13 @@ function modalTailIsPitch(rawTail) {
         if (isStrongTier) return true;
         firstWeakIdx = at;
         firstObjectPos = at;
-      } else if (isStrongTier && /\band\b/.test(tail.slice(firstObjectPos, at))) {
-        return true;
+      } else if (isStrongTier && coordinated) {
+        // A coordinated candidate must HEAD its own phrase: in
+        // "photos of the kitchen and sales floor" the word sales
+        // modifies a place head and stays premises; in "photos
+        // and marketing services" the phrase head is a good
+        // (Terra, round 19).
+        if (!/^(?:floor|office|room|showroom|department|dept|area|counter|center|centre|wall|ceiling|door|kitchen|bathroom|basement|attic|garage|yard|pool|deck|patio|porch|entrance|lobby|hallway|closet|pantry|laundry)$/.test(after1)) return true;
       }
       continue;
     }
