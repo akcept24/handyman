@@ -244,7 +244,7 @@ function modalTailIsPitch(rawTail) {
         // keeps it premises. One exception: a good phrase closed
         // by "and" before a new premises phrase still counts
         // ("marketing services and office space" sells both).
-        const PLACE_HEAD_RE = /^(?:floor|office|room|showroom|department|dept|area|counter|center|centre|wall|ceiling|door|kitchen|bathroom|basement|attic|garage|yard|pool|deck|patio|porch|entrance|lobby|hallway|closet|pantry|laundry|warehouse|suite|store|shop|building|house|home|unit|space|studio|facility|premises|hall|ballroom|cafeteria|gym|gymnasium|library|classroom|chapel|auditorium|theater|theatre|salon|spa|clinic|hospital|school|church|restaurant|bakery|brewery|winery|barn|shed|greenhouse|boathouse|clubhouse|firehouse)$/;
+        const PLACE_HEAD_RE = /^(?:floors?|offices?|rooms?|showrooms?|departments?|dept|areas?|counters?|centers?|centres?|walls?|ceilings?|doors?|kitchens?|bathrooms?|basements?|attics?|garages?|yards?|pools?|decks?|patios?|porches?|entrances?|lobbies|hallways?|closets?|pantries|laundries|warehouses?|suites?|stores?|shops?|buildings?|houses?|homes?|units?|spaces?|studios?|facilities|facility|premises|halls?|ballrooms?|cafeterias?|gyms?|gymnasiums?|libraries|classrooms?|chapels?|auditoriums?|theaters?|theatres?|salons?|spas?|clinics?|hospitals?|schools?|churches|restaurants?|bakeries|breweries|wineries|barns?|sheds?|greenhouses?|boathouses?|clubhouses?|firehouses?)$/;
         const HEAD_GOOD_RE = /^(?:services|service|leads|customers|clients|bookings|campaigns|campaign|strategy|solutions|packages|package|materials|content|ads|advertising|design|development|management|consulting|training|growth|automation|software|systems|appointments|funnel|pipeline|operations|advice|audits|audit|analytics|branding|expertise)$/;
         const STANDALONE_GOOD_RE = /^(?:services|service|leads|customers|clients|bookings|campaigns|campaign|solutions|packages|package|materials|content|ads|advice|expertise|appointments|audits|audit|systems|software|strategy)$/;
         const ACTIVITY_GOOD_RE = /^(?:consulting|training|management|development|design|advertising|growth|automation|operations|analytics|branding)$/;
@@ -328,7 +328,12 @@ function modalTailIsPitch(rawTail) {
                         for (let q = j + 1; q < segWords.length; q++) { const t = segWords[q] ?? ""; if (/^(?:the|a|an|very|also|just|really)$/.test(t)) continue; if (!nx) { nx = t; continue; } nx2 = t; break; }
                         if (/^(?:work|works|working|based|located|operate|operates|operating|live|lives|living|sit|sits|headquartered|stationed)$/.test(nx)) continue;
                         if (/^(?:are|is|was|were|be|been)$/.test(nx) && /^(?:based|located|headquartered|stationed|working|operating|living|sitting)$/.test(nx2)) continue;
-                        if (/^(?:are|is|was|were|be|been|will|would|can|could|shall|should|may|might|do|does|did|have|has|had)$/.test(nx) || /(?:ing|ed)$/.test(nx) || /^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens)$/.test(nx) || (!PLACE_HEAD_RE.test(nx) && !/^(?:sales|marketing|seo|services?|offices?|space|spaces|team|staff|support|customers?|clients?|contractors?|business|businesses|companies|company|people|owners?|residents?|tenants?|workers?|leads|jobs?|work|revenue)$/.test(nx) && !/(?:tion|sion|ness|ment|ity|ies|es|s)$/.test(nx))) { audiencePredicate = true; break; }
+                        // An adjective before a place noun is a
+                        // noun phrase, not a predicate ("and
+                        // adjoining offices"); third-person -s
+                        // forms are verbs ("and sells services").
+                        if (PLACE_HEAD_RE.test(nx2) && !/^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens|sell|sells|offer|offers|generate|generates)$/.test(nx) && (/(?:ing|ed)$/.test(nx) || /^(?:nearby|adjacent|neighbouring|neighboring|surrounding|adjoining|connected|attached)$/.test(nx))) continue;
+                        if (/^(?:are|is|was|were|be|been|will|would|can|could|shall|should|may|might|do|does|did|have|has|had)$/.test(nx) || /(?:ing|ed)$/.test(nx) || /^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens)$/.test(nx) || (!PLACE_HEAD_RE.test(nx) && !/^(?:sales|marketing|seo|services?|offices?|space|spaces|team|staff|support|customers?|clients?|contractors?|business|businesses|companies|company|people|owners?|residents?|tenants?|workers?|leads|jobs?|work|revenue|operations|facilities|premises|headquarters)$/.test(nx) && !/(?:tion|sion|ness|ment|ity)$/.test(nx))) { audiencePredicate = true; break; }
                         continue;
                       }
                       if (/(?:ing|ed)$/.test(sw) && !PLACE_HEAD_RE.test(sw)) {
@@ -344,8 +349,16 @@ function modalTailIsPitch(rawTail) {
                           // a place noun follows within the
                           // phrase. -ing forms count only after
                           // the phrase's preposition.
-                          const inPhrase = segWords.slice(v + 1, j).some((t) => /^(?:in|at|on)$/.test(t ?? ""));
-                          if (/ed$/.test(sw) || inPhrase) {
+                          // A participle directly modifying a
+                          // following place noun is an adjective
+                          // ("adjoining offices", "the existing
+                          // building") — unless an auxiliary
+                          // before it makes it a progressive
+                          // predicate ("are opening offices").
+                          let prevContent = "";
+                          for (let q = j - 1; q > v; q--) { const t = segWords[q] ?? ""; if (!/^(?:the|a|an|very|also|just|really)$/.test(t)) { prevContent = t; break; } }
+                          const progressive = /^(?:are|is|was|were|be|been|am)$/.test(prevContent);
+                          if (/ed$/.test(sw) || !progressive) {
                             let adj = false;
                             for (let q = j + 1; q < Math.min(j + 4, segWords.length); q++) { const qw = segWords[q] ?? ""; if (PLACE_HEAD_RE.test(qw)) { adj = true; break; } if (/^(?:but|and|or|yet|nor|so|here|there)$/.test(qw)) break; }
                             if (adj) continue;
