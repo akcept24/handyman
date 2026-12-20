@@ -340,7 +340,7 @@ function modalTailIsPitch(rawTail) {
                         // selling offices").
                         {
                           const toks = [];
-                          for (let q = j + 1; q < segWords.length && toks.length < 6; q++) { const t = segWords[q] ?? ""; if (/^(?:the|a|an)$/.test(t)) continue; toks.push(t); }
+                          for (let q = j + 1; q < segWords.length && toks.length < 10; q++) { const t = segWords[q] ?? ""; if (/^(?:the|a|an)$/.test(t)) continue; toks.push(t); }
                           let progressive = false;
                           for (let q = 0; q + 1 < j; q++) { if (/^(?:are|is|was|were|be|been|am)$/.test(segWords[q] ?? "") && /ing$/.test(segWords[q + 1] ?? "")) progressive = true; }
                           // The predicate candidate is the first
@@ -389,7 +389,7 @@ function modalTailIsPitch(rawTail) {
                             const winText = clauseText.slice(winStart);
                             const vcIdx = winText.search(new RegExp("\\b" + vc + "\\b"));
                             const beforeVc = vcIdx >= 0 ? winText.slice(0, vcIdx).trimEnd() : "";
-                            const articleAnchored = /(?:the|a|an)(?: \w+){0,3}$/.test(beforeVc);
+                            const articleAnchored = /(?:the|a|an)(?: \w+){0,5}$/.test(beforeVc);
                             const adverbBefore = !articleAnchored && toks.slice(0, vcAt).some((t) => /ly$/.test(t ?? ""));
                             // Object markers are read on the RAW
                             // segment (toks drops articles): a
@@ -403,7 +403,7 @@ function modalTailIsPitch(rawTail) {
                             const afterVc = vcRaw >= 0 ? (segWords[vcRaw + 1] ?? "") : "";
                             const possessiveAfter = /^(?:their|our|your|his|her|its)$/.test(afterVc);
                             const afterVcText = vcIdx >= 0 ? (winText.slice(vcIdx + vc.length).trimStart().split(/\s+/)[0] ?? "") : "";
-                            const objectMarkerAfter = /^(?:several|any|many|few|all|both|each|two|three|four|five)$/.test(afterVc) || /^(?:the|a|an|these|those|this|that|some|multiple|several|any|many|few|all|both|each|two|three|four|five|six|seven|eight|nine|ten)$/.test(afterVcText);
+                            const objectMarkerAfter = /^(?:several|any|many|few|all|both|each|two|three|four|five)$/.test(afterVc) || /^(?:the|a|an|these|those|this|that|some|multiple|several|any|many|few|all|both|each|numerous|additional|extra|further|countless|our|your|his|her|its|their|my|two|three|four|five|six|seven|eight|nine|ten)$/.test(afterVcText);
                             if (actionVerb || !placeFollows || adverbBefore || possessiveAfter || objectMarkerAfter) { audiencePredicate = true; break; }
                           }
                           let phrase = false;
