@@ -270,8 +270,24 @@ function modalTailIsPitch(rawTail) {
           else if (wk === "as" && (words[k + 1] ?? "") === "well" && (words[k + 2] ?? "") === "as") connLen = 3;
           else if ((wk === "together" || wk === "along") && (words[k + 1] ?? "") === "with") connLen = 2;
           if (connLen > 0) {
-            const peek = words[k + connLen] ?? "";
-            if (lastNounWasHeadGood && (PLACE_HEAD_RE.test(peek) || HEAD_GOOD_RE.test(peek))) andAfterGood = true;
+            // Peek at the next segment's first noun-ish word,
+            // stepping over adjectives and verb forms. The good
+            // phrase closes only when that word is a PLACE head:
+            // "services and (new) office space" sells both. When
+            // the segment starts with a good word instead, that
+            // word may itself modify the coming place head —
+            // "consulting and training room" — so the walk
+            // continues and the segment's own head decides
+            // (Terra, round 27).
+            let j = k + connLen;
+            while (j < words.length) {
+              const wj = words[j] ?? "";
+              if (PLACE_HEAD_RE.test(wj) || HEAD_GOOD_RE.test(wj) || /^(?:support|sales|marketing|seo|team|experts|specialists|professionals|agency)$/.test(wj)) break;
+              if (/(?:ed)$/.test(wj) || /ly$/.test(wj) || /^(?:very|also|just|really|now|then|here|there|all|more|much|many|such|other|another|additional|same|new|local|professional|high|top|best|great|full|complete|custom|digital|online|social|strategic|creative|integrated|dedicated|experienced|certified|licensed|insured|trusted|reliable|affordable|exclusive|premium|qualified|selected|carefully)$/.test(wj)) { j++; continue; }
+              break;
+            }
+            const peek = words[j] ?? "";
+            if (lastNounWasHeadGood && PLACE_HEAD_RE.test(peek)) andAfterGood = true;
             if (andAfterGood && PLACE_HEAD_RE.test(peek)) { isPitchPhrase = true; break; }
             k += connLen - 1;
             continue;
