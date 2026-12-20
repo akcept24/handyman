@@ -350,7 +350,7 @@ function modalTailIsPitch(rawTail) {
                           // a progressive clause ("and adjoining
                           // offices").
                           let vc = "";
-                          for (const t of toks) { if (/ly$/.test(t ?? "") || /^(?:very|so|too|quite|rather|pretty|really|just|also|extremely|highly)$/.test(t ?? "")) continue; vc = t ?? ""; break; }
+                          for (const t of toks) { if (/ly$/.test(t ?? "") || /^(?:very|so|too|quite|rather|pretty|really|just|also|extremely|highly|further|furthermore|moreover|additionally)$/.test(t ?? "")) continue; vc = t ?? ""; break; }
                           // In a progressive clause a coordinated
                           // -ing form is a second predicate when
                           // it is an action verb or takes a
@@ -389,8 +389,8 @@ function modalTailIsPitch(rawTail) {
                             const winText = clauseText.slice(winStart);
                             const vcIdx = winText.search(new RegExp("\\b" + vc + "\\b"));
                             const beforeVc = vcIdx >= 0 ? winText.slice(0, vcIdx).trimEnd() : "";
-                            const articleAnchored = /(?:the|a|an|our|your|his|her|its|their|my)(?: \w+){0,5}$/.test(beforeVc);
-                            const adverbBefore = !articleAnchored && toks.slice(0, vcAt).some((t) => /ly$/.test(t ?? ""));
+                            const articleAnchored = /\b(?:the|a|an|our|your|his|her|its|their|my)(?: \w+){0,5}$/.test(beforeVc);
+                            const adverbBefore = !articleAnchored && vcAt > 0;
                             // Object markers are read on the RAW
                             // segment (toks drops articles): a
                             // possessive, article or quantifier
@@ -410,7 +410,8 @@ function modalTailIsPitch(rawTail) {
                             // phrase by a determiner before the
                             // modifiers ("our rapidly expanding
                             // new offices").
-                            const weakMarkerAfter = /^(?:new|old|other|another|larger|bigger|smaller|greater|newer|fresh|modern|spacious|existing|current|present|large|small|huge|vast)$/.test(afterVcText) || /ed$/.test(afterVcText);
+                            const secondAfterVc = (winText.slice(vcIdx + vc.length).trimStart().split(/\s+/)[1] ?? "");
+                            const weakMarkerAfter = /^(?:new|old|other|another|larger|bigger|smaller|greater|newer|fresh|modern|spacious|existing|current|present|large|small|huge|vast)$/.test(afterVcText) || /ed$/.test(afterVcText) || PLACE_HEAD_RE.test(secondAfterVc);
                             const objectMarkerAfter = !articleAnchored && (strongMarkerAfter || weakMarkerAfter);
                             if (!articleAnchored && (actionVerb || !placeFollows || adverbBefore || possessiveAfter || objectMarkerAfter)) { audiencePredicate = true; break; }
                           }
