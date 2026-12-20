@@ -194,7 +194,10 @@ function modalTailIsPitch(rawTail) {
     // "the pipe that leads to the basement": a strong word right
     // after a relative pronoun is that clause's verb, never a
     // coordinated object (Terra, round 20).
-    if ((w === "leads" || w === "lead") && /(?:that|which|who)(?:\s+[a-z]+){0,2}\s*$/.test(tail.slice(0, at))) candidate = false;
+    if (w === "leads" || w === "lead") {
+      const relMatch = tail.slice(0, at).match(/(?:that|which|who)((?:\s+[a-z]+){0,4})\s*$/);
+      if (relMatch && !/\b(?:can|could|will|would|send|provide|offer|want|wants)\b/.test(relMatch[1] ?? "")) candidate = false;
+    }
     if (candidate && !isObjectPosition && (w === "leads" || w === "lead")) {
       // Verb-leads runs along a preposition to a concrete noun;
       // it is the seller good only when the destination is a
@@ -231,29 +234,21 @@ function modalTailIsPitch(rawTail) {
         // place names are open, good heads are the closed set —
         // while "photos and marketing services" is a pitch
         // (Terra, rounds 19–20).
-        let goodSeen = false;
         let isPitchPhrase = false;
-        for (let k = i + 1; k <= Math.min(i + 4, words.length); k++) {
+        for (let k = i + 1; k <= Math.min(i + 6, words.length); k++) {
           const wk = words[k] ?? "";
           if (k === words.length || /^(?:for|to|and|plus|with|in|of|on|at)$/.test(wk)) {
             isPitchPhrase = true;
             break;
           }
           if (/^(?:floor|office|room|showroom|department|dept|area|counter|center|centre|wall|ceiling|door|kitchen|bathroom|basement|attic|garage|yard|pool|deck|patio|porch|entrance|lobby|hallway|closet|pantry|laundry|warehouse|suite|store|shop|building|house|home|unit|space|studio|facility|premises)$/.test(wk)) {
-            goodSeen = false;
             isPitchPhrase = false;
             break;
           }
-          if (/^(?:services|service|support|leads|customers|clients|bookings|sales|marketing|seo|campaigns|campaign|strategy|solutions|packages|package|materials|content|ads|advertising|design|development|management|consulting|training|growth|automation|software|systems|appointments|funnel|pipeline|team|experts|expertise|specialists|professionals|agency|operations)$/.test(wk)) {
-            goodSeen = true;
-            continue;
-          }
-          if (/ly$/.test(wk)) continue;
-          // Unknown noun: it is the head — a pitch only when a
-          // good modifier already marked the phrase as a good.
-          isPitchPhrase = goodSeen;
-          goodSeen = false;
-          break;
+          // Any other word — good head, modifier or unknown — is
+          // stepped over: the phrase is judged by its place noun
+          // if it has one, and by the coordinated candidate
+          // itself if it reaches the boundary (Terra, round 22).
         }
         if (isPitchPhrase) return true;
       }
