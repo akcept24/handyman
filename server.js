@@ -189,10 +189,32 @@ function modalTailIsPitch(rawTail) {
     const after2 = afterMatch?.[2] ?? "";
     let roleBlocked = false;
     if (w === "leads" || w === "lead") {
-      roleBlocked = /^(?:into|from|through|down|up|in|on|toward|towards)$/.test(after1)
-        || (after1 === "to" && /^(?:the|a|an)$/.test(after2));
-    } else if (w === "sales" || w === "marketing") {
-      roleBlocked = /^(?:floor|office|department|dept|area|counter|room|center|centre)$/.test(after1);
+      // Verb-leads runs to a physical PLACE: skip determiners and
+      // possessives after the preposition and judge the head noun —
+      // "leads to our basement" / "leads to the attic" are verbs,
+      // "leads to the contractors" / "leads to more customers" are
+      // the seller good (Terra, round 16).
+      if (/^(?:into|from|through|down|up|in|on|toward|towards|to)$/.test(after1)) {
+        const destWords = tail.slice(at + w.length).trim().split(/\s+/).slice(1);
+        let head = "";
+        for (const dw of destWords) {
+          if (/^(?:the|a|an|our|my|your|his|her|their|its|this|that)$/.test(dw)) continue;
+          head = dw;
+          break;
+        }
+        roleBlocked = /^(?:basement|attic|crawlspace|roof|kitchen|bathroom|bedroom|yard|backyard|garage|street|floor|ceiling|wall|drain|sewer|house|home|building|room|closet|hallway|upstairs|downstairs|outside|inside|panel|meter|furnace|heater|tank|pump|valve|pipe|duct|vent|gutter|driveway|patio|deck|porch|laundry|pantry|office|showroom|store|shop|warehouse|restaurant|salon|clinic|school|church)$/.test(head);
+      }
+    } else if (w === "sales") {
+      // "sales" is the seller good only as a standalone noun
+      // ("sales and marketing", "sales for your company", clause
+      // end); heading a compound ("the sales showroom") it is the
+      // customer's premises whatever the room is called (r16).
+      roleBlocked = !(after1 === "" || /^(?:and|for|of|growth|funnel|pipeline|leads|revenue|profits)$/.test(after1));
+    } else if (w === "marketing") {
+      // "marketing" is the seller good in its pitch compounds
+      // (marketing services/campaigns/strategy...); heading any
+      // other noun ("the marketing showroom") it is premises.
+      roleBlocked = !(after1 === "" || /^(?:services|service|campaigns|campaign|strategy|solutions|agency|funnel|ads|advertising|seo|leads|growth|support|consulting|management|company|firm|experts|specialists|professionals|team)$/.test(after1));
     } else if (w === "clients" || w === "client") {
       roleBlocked = /^(?:our|your|their|my)$/.test(before);
     }
