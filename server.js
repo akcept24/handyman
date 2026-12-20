@@ -246,8 +246,10 @@ function modalTailIsPitch(rawTail) {
         // ("marketing services and office space" sells both).
         const PLACE_HEAD_RE = /^(?:floor|office|room|showroom|department|dept|area|counter|center|centre|wall|ceiling|door|kitchen|bathroom|basement|attic|garage|yard|pool|deck|patio|porch|entrance|lobby|hallway|closet|pantry|laundry|warehouse|suite|store|shop|building|house|home|unit|space|studio|facility|premises|hall|ballroom|cafeteria|gym|gymnasium|library|classroom|chapel|auditorium|theater|theatre|salon|spa|clinic|hospital|school|church|restaurant|bakery|brewery|winery|barn|shed|greenhouse|boathouse|clubhouse|firehouse)$/;
         const HEAD_GOOD_RE = /^(?:services|service|leads|customers|clients|bookings|campaigns|campaign|strategy|solutions|packages|package|materials|content|ads|advertising|design|development|management|consulting|training|growth|automation|software|systems|appointments|funnel|pipeline|operations|advice|audits|audit|analytics|branding|expertise)$/;
+        const STANDALONE_GOOD_RE = /^(?:services|service|leads|customers|clients|bookings|campaigns|campaign|solutions|packages|package|materials|content|ads|advice|expertise|appointments|audits|audit|systems|software|strategy)$/;
+        const ACTIVITY_GOOD_RE = /^(?:consulting|training|management|development|design|advertising|growth|automation|operations|analytics|branding)$/;
         let lastNounGood = false;
-        let lastNounWasHeadGood = false;
+        let lastNounStandalone = false;
         let nounSeen = false;
         let andAfterGood = false;
         let isPitchPhrase = false;
@@ -258,43 +260,21 @@ function modalTailIsPitch(rawTail) {
             break;
           }
           // Coordination: and/plus, comitative pairs
-          // (together/along with) and "as well as". A good
-          // phrase closes at the coordination only when the
-          // next segment starts with a head noun of its own:
-          // "marketing services and office space" sells both.
-          // When the next segment starts with a modifier, the
-          // coordination sits inside one premises name —
-          // "training and sales room" (Terra, rounds 25-26).
+          // (together/along with) and "as well as". The phrase
+          // closes here only when its last noun is a STANDALONE
+          // good — a complete offer that stands on its own
+          // (services, advice, solutions...): "marketing
+          // services and sales office" sells the services
+          // whatever follows. Activity and modifier goods
+          // (training, consulting, support, sales...) do not
+          // close: they may all modify one coming place head —
+          // "consulting and training room" (Terra, r24-r29).
           let connLen = 0;
           if (/^(?:and|plus)$/.test(wk)) connLen = 1;
           else if (wk === "as" && (words[k + 1] ?? "") === "well" && (words[k + 2] ?? "") === "as") connLen = 3;
           else if ((wk === "together" || wk === "along") && (words[k + 1] ?? "") === "with") connLen = 2;
           if (connLen > 0) {
-            // Peek at the next segment's first noun-ish word,
-            // stepping over adjectives and verb forms. The good
-            // phrase closes only when that word is a PLACE head:
-            // "services and (new) office space" sells both. When
-            // the segment starts with a good word instead, that
-            // word may itself modify the coming place head —
-            // "consulting and training room" — so the walk
-            // continues and the segment's own head decides
-            // (Terra, round 27).
-            // The peek steps over EVERYTHING indecisive —
-            // articles, adjectives of any kind, noun modifiers
-            // ("conference room") — because modifiers are an open
-            // class; it stops only at a decisive word: a place
-            // head, a good word, a boundary or a new coordination
-            // (Terra, round 28).
-            let j = k + connLen;
-            while (j < words.length) {
-              const wj = words[j] ?? "";
-              if (PLACE_HEAD_RE.test(wj) || HEAD_GOOD_RE.test(wj) || /^(?:support|sales|marketing|seo|team|experts|specialists|professionals|agency)$/.test(wj)) break;
-              if (/^(?:for|to|with|in|of|on|at|that|which|who|and|plus|as|together|along)$/.test(wj)) break;
-              j++;
-            }
-            const peek = words[j] ?? "";
-            if (lastNounWasHeadGood && PLACE_HEAD_RE.test(peek)) andAfterGood = true;
-            if (andAfterGood && PLACE_HEAD_RE.test(peek)) { isPitchPhrase = true; break; }
+            if (lastNounStandalone) andAfterGood = true;
             k += connLen - 1;
             continue;
           }
@@ -302,15 +282,21 @@ function modalTailIsPitch(rawTail) {
             isPitchPhrase = andAfterGood;
             break;
           }
-          if (HEAD_GOOD_RE.test(wk)) {
+          if (STANDALONE_GOOD_RE.test(wk)) {
             lastNounGood = true;
-            lastNounWasHeadGood = true;
+            lastNounStandalone = true;
+            nounSeen = true;
+            continue;
+          }
+          if (ACTIVITY_GOOD_RE.test(wk)) {
+            lastNounGood = true;
+            lastNounStandalone = false;
             nounSeen = true;
             continue;
           }
           if (/^(?:support|sales|marketing|seo|team|experts|specialists|professionals|agency)$/.test(wk)) {
             lastNounGood = true;
-            lastNounWasHeadGood = false;
+            lastNounStandalone = false;
             nounSeen = true;
             continue;
           }
@@ -322,7 +308,7 @@ function modalTailIsPitch(rawTail) {
           // becomes the current head until a later noun replaces
           // it ("support conference room" — room decides).
           lastNounGood = false;
-          lastNounWasHeadGood = false;
+          lastNounStandalone = false;
           nounSeen = true;
         }
         if (isPitchPhrase) return true;
