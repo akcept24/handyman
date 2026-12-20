@@ -292,7 +292,7 @@ function modalTailIsPitch(rawTail) {
                   if (/^(?:for|to|with|in|of|on|at)$/.test(wj)) break;
                   // Place and work heads first: "building" is a
                   // noun despite its -ing ending.
-                  if (PLACE_HEAD_RE.test(wj) || /^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation|upgrades?|replacement|maintenance|inspection|estimates?|appointments?|visit|session|consultation|checkup)$/.test(wj)) { head = wj; headAt = j; continue; }
+                  if (PLACE_HEAD_RE.test(wj) || /^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation|upgrades?|replacement|maintenance|inspection|estimates?|appointments?|visit|session|consultation|checkup|damage|fault|faults|issue|issues|problem|problems|leak|leaks|breakdown|failure|outage|emergency)$/.test(wj)) { head = wj; headAt = j; continue; }
                   if (/^(?:the|a|an|your|our|my|their|its|this|these|those)$/.test(wj) || /ly$/.test(wj)) continue;
                   if (/(?:ed|ing)$/.test(wj)) { fallbackHead = wj; fallbackAt = j; continue; }
                   head = wj; headAt = j;
@@ -309,13 +309,18 @@ function modalTailIsPitch(rawTail) {
                   if (/^(?:work|works|working|based|located|operate|operates|operating|live|lives|living|sit|sits|headquartered|stationed)$/.test(mainVerb)) {
                     for (let j = v + 1; j < segWords.length; j++) {
                       const sw = segWords[j] ?? "";
-                      if (/^(?:but|need|needs|needed|want|wants|wanted|seek|seeks|seeking|require|requires|required|hope|hopes|hoped|plan|plans|planned|looking)$/.test(sw)) break;
+                      if (/^(?:but|need|needs|needed|want|wants|wanted|seek|seeks|seeking|require|requires|required|hope|hopes|hoped|plan|plans|planned|looking|rent|rents|renting|lease|leases|buy|buys|hire|hires|open|opens)$/.test(sw)) break;
+                      if (/(?:ing|ed)$/.test(sw)) break;
+                      if (sw === "and") {
+                        const nx = segWords[j + 1] ?? "";
+                        if (/^(?:are|is|was|were|will|would|can|could|shall|should|may|might|do|does|did|have|has|had)$/.test(nx) || /(?:ing|ed)$/.test(nx) || /^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|open|opens|require|requires|hope|hopes|plan|plans)$/.test(nx)) break;
+                      }
                       if (/^(?:here|there)$/.test(sw)) locativeClause = true;
                     }
                   }
                 }
                 if (fallbackAt > headAt) head = fallbackHead;
-                if (head && !PLACE_HEAD_RE.test(head) && !/ing$/.test(head) && !/^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation|upgrades?|replacement|maintenance|inspection|estimates?|appointments?|visit|session|consultation|checkup)$/.test(head)) {
+                if (head && !PLACE_HEAD_RE.test(head) && !/ing$/.test(head) && !/^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation|upgrades?|replacement|maintenance|inspection|estimates?|appointments?|visit|session|consultation|checkup|damage|fault|faults|issue|issues|problem|problems|leak|leaks|breakdown|failure|outage|emergency)$/.test(head)) {
                   if (!relClause || !locativeClause) audienceOrGoodAfterPlace = true;
                 }
               }
