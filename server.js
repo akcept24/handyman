@@ -292,7 +292,7 @@ function modalTailIsPitch(rawTail) {
                   if (/^(?:for|to|with|in|of|on|at)$/.test(wj)) break;
                   // Place and work heads first: "building" is a
                   // noun despite its -ing ending.
-                  if (PLACE_HEAD_RE.test(wj) || /^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation|upgrades?|replacement|maintenance|inspection|estimates?|appointments?|visit|session|consultation|checkup|damage|fault|faults|issue|issues|problem|problems|leak|leaks|breakdown|failure|outage|emergency|pipe|pipes|crack|cracks|faucet|faucets|toilet|toilets|sink|sinks|drain|drains|heater|heaters|furnace|boiler|pump|pumps|valve|valves)$/.test(wj)) { head = wj; headAt = j; continue; }
+                  if (PLACE_HEAD_RE.test(wj) || /^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation|upgrades?|replacement|maintenance|inspection|estimates?|appointments?|visit|session|consultation|checkup|damage|fault|faults|issue|issues|problem|problems|leak|leaks|breakdown|failure|outage|emergency|pipe|pipes|crack|cracks|faucet|faucets|toilet|toilets|sink|sinks|drain|drains|heater|heaters|furnace|boiler|pump|pumps|valve|valves|roof|roofs|panel|panels|shower|showers|window|windows|gutter|gutters|tile|tiles)$/.test(wj)) { head = wj; headAt = j; continue; }
                   if (/^(?:the|a|an|your|our|my|their|its|this|these|those)$/.test(wj) || /ly$/.test(wj)) continue;
                   if (/(?:ed|ing)$/.test(wj)) { fallbackHead = wj; fallbackAt = j; continue; }
                   head = wj; headAt = j;
@@ -309,14 +309,27 @@ function modalTailIsPitch(rawTail) {
                   if (/^(?:work|works|working|based|located|operate|operates|operating|live|lives|living|sit|sits|headquartered|stationed)$/.test(mainVerb)) {
                     for (let j = v + 1; j < segWords.length; j++) {
                       const sw = segWords[j] ?? "";
-                      if (/^(?:but|and|need|needs|needed|want|wants|wanted|seek|seeks|seeking|require|requires|required|hope|hopes|hoped|plan|plans|planned|looking|rent|rents|renting|lease|leases|buy|buys|hire|hires|open|opens)$/.test(sw)) break;
-                      if (/(?:ing|ed)$/.test(sw) && !PLACE_HEAD_RE.test(sw)) break;
+                      if (/^(?:but|and|or|yet|nor|so|need|needs|needed|want|wants|wanted|seek|seeks|seeking|require|requires|required|hope|hopes|hoped|plan|plans|planned|looking|rent|rents|renting|lease|leases|buy|buys|hire|hires|open|opens)$/.test(sw)) break;
+                      if (/(?:ing|ed)$/.test(sw) && !PLACE_HEAD_RE.test(sw)) {
+                        // A participle directly before a place noun
+                        // is its adjective ("the renovated building
+                        // here"), not a new predicate.
+                        if (/ed$/.test(sw) && PLACE_HEAD_RE.test(segWords[j + 1] ?? "")) continue;
+                        break;
+                      }
                       if (/^(?:here|there)$/.test(sw)) locativeClause = true;
+                      // A place phrase anchors the same way
+                      // ("who work in the renovated building").
+                      if (/^(?:in|at|on)$/.test(sw)) {
+                        for (let q = j + 1; q < Math.min(j + 3, segWords.length); q++) {
+                          if (PLACE_HEAD_RE.test(segWords[q] ?? "")) locativeClause = true;
+                        }
+                      }
                     }
                   }
                 }
                 if (fallbackAt > headAt) head = fallbackHead;
-                if (head && !PLACE_HEAD_RE.test(head) && !/ing$/.test(head) && !/^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation|upgrades?|replacement|maintenance|inspection|estimates?|appointments?|visit|session|consultation|checkup|damage|fault|faults|issue|issues|problem|problems|leak|leaks|breakdown|failure|outage|emergency|pipe|pipes|crack|cracks|faucet|faucets|toilet|toilets|sink|sinks|drain|drains|heater|heaters|furnace|boiler|pump|pumps|valve|valves)$/.test(head)) {
+                if (head && !PLACE_HEAD_RE.test(head) && !/ing$/.test(head) && !/^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation|upgrades?|replacement|maintenance|inspection|estimates?|appointments?|visit|session|consultation|checkup|damage|fault|faults|issue|issues|problem|problems|leak|leaks|breakdown|failure|outage|emergency|pipe|pipes|crack|cracks|faucet|faucets|toilet|toilets|sink|sinks|drain|drains|heater|heaters|furnace|boiler|pump|pumps|valve|valves|roof|roofs|panel|panels|shower|showers|window|windows|gutter|gutters|tile|tiles)$/.test(head)) {
                   if (!relClause || !locativeClause) audienceOrGoodAfterPlace = true;
                 }
               }
