@@ -317,17 +317,32 @@ function modalTailIsPitch(rawTail) {
                       // for a purely place-bound clause.
                       if (/^(?:need|needs|needed|want|wants|wanted|seek|seeks|seeking|require|requires|required|hope|hopes|hoped|plan|plans|planned|rent|rents|renting|lease|leases|buy|buys|hire|hires)$/.test(sw)) { audiencePredicate = true; break; }
                       if (/^(?:but|and|or|yet|nor|so)$/.test(sw)) {
+                        // A conjunction starts an audience
+                        // predicate only when a VERB follows: a
+                        // coordinated noun phrase ("and the
+                        // warehouse") keeps the clause local, and
+                        // an auxiliary of a place-bound verb
+                        // ("and are based there") does too.
                         let nx = "";
-                        for (let q = j + 1; q < segWords.length; q++) { const t = segWords[q] ?? ""; if (!/^(?:the|a|an|very|also|just|really)$/.test(t)) { nx = t; break; } }
+                        let nx2 = "";
+                        for (let q = j + 1; q < segWords.length; q++) { const t = segWords[q] ?? ""; if (/^(?:the|a|an|very|also|just|really)$/.test(t)) continue; if (!nx) { nx = t; continue; } nx2 = t; break; }
                         if (/^(?:work|works|working|based|located|operate|operates|operating|live|lives|living|sit|sits|headquartered|stationed)$/.test(nx)) continue;
-                        if (nx) { audiencePredicate = true; break; }
+                        if (/^(?:are|is|was|were|be|been)$/.test(nx) && /^(?:based|located|headquartered|stationed|working|operating|living|sitting)$/.test(nx2)) continue;
+                        if (/^(?:are|is|was|were|be|been|will|would|can|could|shall|should|may|might|do|does|did|have|has|had)$/.test(nx) || /(?:ing|ed)$/.test(nx) || /^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens)$/.test(nx)) { audiencePredicate = true; break; }
                         continue;
                       }
                       if (/(?:ing|ed)$/.test(sw) && !PLACE_HEAD_RE.test(sw)) {
                         // A participle directly before a place noun
                         // is its adjective ("the renovated building
-                        // here"), not a new predicate.
-                        if (/ed$/.test(sw) && PLACE_HEAD_RE.test(segWords[j + 1] ?? "")) continue;
+                        // here"), not a new predicate; a place
+                        // participle is the local predicate itself
+                        // ("and are based there").
+                        if (/^(?:based|located|headquartered|stationed)$/.test(sw)) continue;
+                        if (/ed$/.test(sw)) {
+                          let adj = false;
+                          for (let q = j + 1; q < Math.min(j + 4, segWords.length); q++) { const qw = segWords[q] ?? ""; if (PLACE_HEAD_RE.test(qw)) { adj = true; break; } if (/^(?:but|and|or|yet|nor|so|here|there)$/.test(qw)) break; }
+                          if (adj) continue;
+                        }
                         audiencePredicate = true; break;
                       }
                       if (/^(?:here|there)$/.test(sw)) locativeClause = true;
@@ -339,8 +354,13 @@ function modalTailIsPitch(rawTail) {
                         for (let q = j + 1; q < Math.min(j + 7, segWords.length); q++) {
                           const qw = segWords[q] ?? "";
                           if (PLACE_HEAD_RE.test(qw)) { locativeClause = true; break; }
-                          if (/^(?:the|a|an|your|our|my|their|its|this|these|those|very|newly|recently|just|also)$/.test(qw) || /ly$/.test(qw) || /(?:ed|ing)$/.test(qw)) continue;
-                          break;
+                          // Step over everything that is not a
+                          // content noun: articles, adverbs,
+                          // participles and plain adjectives are
+                          // open classes ("the newly renovated
+                          // historic building").
+                          if (/^(?:contractors?|clients?|customers?|businesses|companies|people|owners?|residents?|tenants?|workers?|staff|teams?|leads|jobs?|work)$/.test(qw)) break;
+                          continue;
                         }
                       }
                     }
