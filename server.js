@@ -138,7 +138,7 @@ function modalTailIsPitch(rawTail) {
   // Only the modal's OWN clause counts: an exception phrase in the
   // NEXT sentence ("...leads for contractors. Customer address is
   // required.") must not suppress this modal (Terra, round 10).
-  const tail = rawTail.split(/[.!?;]/)[0] ?? '';
+  const tail = (rawTail.split(/[.!?;]/)[0] ?? '').replace(/[^a-z0-9]+/g, ' ').trim();
   // Words are punctuation-stripped ("photos," is photos) and scanned
   // for the first object family — pitch or customer — among the
   // first content words; adjectives are stepped over, never listed
@@ -146,8 +146,7 @@ function modalTailIsPitch(rawTail) {
   const words = tail
     .trim()
     .split(/\s+/)
-    .map(w => w.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, ''))
-    .filter(w => w && !/^(?:you|us|a|an|the|our|your|my|more|some|free)$/.test(w));
+        .filter(w => w && !/^(?:you|us|a|an|the|our|your|my|more|some|free)$/.test(w));
   let firstPitchIdx = -1;
   let firstFamily = null;
   let cursor = 0;
@@ -170,7 +169,7 @@ function modalTailIsPitch(rawTail) {
   // damage", "your proposal back", "customer address"); an exception
   // trailing a real pitch object ("leads ..., with customer
   // address") does not suppress it (Terra, round 11).
-  const exc = tail.match(/\byour\s+proposal\s+back\b|\bcustomer\s+(?:address|property|home|house|location)\b|\breport\s+of\s+the\s+(?:damage|problem|issue|work|leak)\b|\bexamples?\s+of\s+(?:the|my)\b/);
+  const exc = tail.match(/\byour proposal back\b|\bcustomer (?:address|property|home|house|location)\b|\breport of the (?:damage|problem|issue|work|leak)\b|\bexamples? of (?:the|my)\b/);
   if (exc && exc.index !== undefined && exc.index <= firstPitchIdx) return false;
   return true;
 }
@@ -215,7 +214,7 @@ function assessSpamWindow(input) {
   for (const m of message.matchAll(sellerModalRe)) {
     const verb = m[1];
     if (verb === 'send' || verb === 'provide') {
-      const tail = message.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 50);
+      const tail = message.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 90);
       if (modalTailIsPitch(tail)) {
         anySellerModal = true;
         break;
