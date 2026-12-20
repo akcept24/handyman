@@ -196,7 +196,10 @@ function modalTailIsPitch(rawTail) {
     // coordinated object (Terra, round 20).
     if (w === "leads" || w === "lead") {
       const relMatch = tail.slice(0, at).match(/(?:that|which|who)((?:\s+[a-z]+){0,4})\s*$/);
-      if (relMatch && !/\b(?:can|could|will|would|send|provide|offer|want|wants)\b/.test(relMatch[1] ?? "")) candidate = false;
+      // The guard fails only when a lexical send-verb inside the
+      // filler makes this word its object ("that we can send
+      // leads"); a bare modal keeps it a verb ("which can lead").
+      if (relMatch && !/\b(?:send|provide|offer|give|supply|deliver)\b/.test(relMatch[1] ?? "")) candidate = false;
     }
     if (candidate && !isObjectPosition && (w === "leads" || w === "lead")) {
       // Verb-leads runs along a preposition to a concrete noun;
@@ -235,9 +238,9 @@ function modalTailIsPitch(rawTail) {
         // while "photos and marketing services" is a pitch
         // (Terra, rounds 19–20).
         let isPitchPhrase = false;
-        for (let k = i + 1; k <= Math.min(i + 6, words.length); k++) {
+        for (let k = i + 1; k <= words.length; k++) {
           const wk = words[k] ?? "";
-          if (k === words.length || /^(?:for|to|and|plus|with|in|of|on|at)$/.test(wk)) {
+          if (k === words.length || /^(?:for|to|with|in|of|on|at)$/.test(wk)) {
             isPitchPhrase = true;
             break;
           }
@@ -245,10 +248,11 @@ function modalTailIsPitch(rawTail) {
             isPitchPhrase = false;
             break;
           }
-          // Any other word — good head, modifier or unknown — is
-          // stepped over: the phrase is judged by its place noun
-          // if it has one, and by the coordinated candidate
-          // itself if it reaches the boundary (Terra, round 22).
+          // Everything else — good heads, modifiers, unknowns and
+          // inner coordination ("sales and marketing room") — is
+          // stepped over: the walk ends at a preposition boundary
+          // or at the clause end, and only a place noun met on
+          // the way keeps the phrase premises (Terra, r22–r23).
         }
         if (isPitchPhrase) return true;
       }
