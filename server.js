@@ -403,7 +403,15 @@ function modalTailIsPitch(rawTail) {
                             const afterVc = vcRaw >= 0 ? (segWords[vcRaw + 1] ?? "") : "";
                             const possessiveAfter = /^(?:their|our|your|his|her|its)$/.test(afterVc);
                             const afterVcText = vcIdx >= 0 ? (winText.slice(vcIdx + vc.length).trimStart().split(/\s+/)[0] ?? "") : "";
-                            const objectMarkerAfter = /^(?:several|any|many|few|all|both|each|two|three|four|five)$/.test(afterVc) || /^(?:the|a|an|these|those|this|that|some|multiple|several|any|many|few|all|both|each|numerous|additional|extra|further|countless|more|new|other|another|our|your|his|her|its|their|my|two|three|four|five|six|seven|eight|nine|ten)$/.test(afterVcText);
+                            const strongMarkerAfter = /^(?:several|any|many|few|all|both|each|two|three|four|five)$/.test(afterVc) || /^(?:the|a|an|these|those|this|that|some|multiple|several|any|many|few|all|both|each|numerous|additional|extra|further|countless|more|our|your|his|her|its|their|my|two|three|four|five|six|seven|eight|nine|ten)$/.test(afterVcText) || /^\d+$/.test(afterVcText);
+                            // Adjective-class markers (new, other,
+                            // larger) count only when the phrase
+                            // is not already anchored as a noun
+                            // phrase by a determiner before the
+                            // modifiers ("our rapidly expanding
+                            // new offices").
+                            const weakMarkerAfter = /^(?:new|other|another|larger|bigger|smaller|greater|newer|fresh|modern)$/.test(afterVcText);
+                            const objectMarkerAfter = strongMarkerAfter || (weakMarkerAfter && !articleAnchored);
                             if (actionVerb || !placeFollows || adverbBefore || possessiveAfter || objectMarkerAfter) { audiencePredicate = true; break; }
                           }
                           let phrase = false;
