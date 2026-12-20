@@ -150,7 +150,7 @@ function modalTailIsPitch(rawTail) {
   let firstPitchIdx = -1;
   let firstFamily = null;
   let cursor = 0;
-  for (const w of words.slice(0, 8)) {
+  for (const w of words) {
     const at = tail.indexOf(w, cursor);
     if (at >= 0) cursor = at + w.length;
     if (/^(?:leads?|customers?|clients?|bookings?|sales|marketing|seo|proposals?|portfolio|brochure|flyer|audit|examples?|report)$/.test(w)) {
@@ -214,7 +214,7 @@ function assessSpamWindow(input) {
   for (const m of message.matchAll(sellerModalRe)) {
     const verb = m[1];
     if (verb === 'send' || verb === 'provide') {
-      const tail = message.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 90);
+      const tail = message.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 120);
       if (modalTailIsPitch(tail)) {
         anySellerModal = true;
         break;
@@ -258,7 +258,9 @@ function assessSpamWindow(input) {
   const canSendMatch = message.match(/\b(?:can i send|may i send)\b/);
   let canSendOffer = false;
   if (canSendMatch && canSendMatch.index !== undefined) {
-    const after = message.slice(canSendMatch.index, canSendMatch.index + 60);
+    const after = message
+      .slice(canSendMatch.index, canSendMatch.index + 60)
+      .replace(/\breport[\s,]+of[\s,]+the[\s,]+(?:damage|problem|issue|work|leak)\b/g, '');
     canSendOffer = (/\b(?:proposal|report|audit|portfolio|brochure|flyer|marketing|seo|lead)/.test(after)
         || /\bexamples?\s+of\s+our\b/.test(after) || /\bour\s+examples?\b/.test(after))
       && !/\b(?:photos?|pictures?|videos?|access|keys?|address|information|details of)/.test(after);
@@ -266,7 +268,9 @@ function assessSpamWindow(input) {
   const compactCanSendIdx = compact.search(/(?:canisend|mayisend)/);
   let compactCanSendOffer = false;
   if (compactCanSendIdx >= 0) {
-    const tail = compact.slice(compactCanSendIdx, compactCanSendIdx + 60);
+    const tail = compact
+      .slice(compactCanSendIdx, compactCanSendIdx + 60)
+      .replace(/reportofthe(?:damage|problem|issue|work|leak)/g, '');
     compactCanSendOffer = (/(?:proposal|report|audit|portfolio|brochure|flyer|marketing|seo|lead|examplesofour|ourexamples)/.test(tail))
       && !/(?:photos|pictures|videos|access|keys|address|information)/.test(tail);
   }
