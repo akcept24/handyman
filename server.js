@@ -189,8 +189,12 @@ function modalTailIsPitch(rawTail) {
     // good (trades are an open set too), while a verb-leads lives
     // in a subordinate phrase after the real object, where it is
     // ignored anyway (Terra, round 19).
-    const coordinated = firstObjectPos >= 0 && /(?:\band\b|\bplus\b|as well as)/.test(tail.slice(firstObjectPos, at));
+    const coordinated = firstObjectPos >= 0 && /(?:\band\b|\bplus\b|as well as|along with|together with)/.test(tail.slice(firstObjectPos, at));
     const isObjectPosition = firstObjectPos < 0 || coordinated;
+    // "the pipe that leads to the basement": a strong word right
+    // after a relative pronoun is that clause's verb, never a
+    // coordinated object (Terra, round 20).
+    if ((w === "leads" || w === "lead") && /^(?:that|which|who)$/.test(before)) candidate = false;
     if (candidate && !isObjectPosition && (w === "leads" || w === "lead")) {
       // Verb-leads runs along a preposition to a concrete noun;
       // it is the seller good only when the destination is a
@@ -220,12 +224,14 @@ function modalTailIsPitch(rawTail) {
         firstWeakIdx = at;
         firstObjectPos = at;
       } else if (isStrongTier && coordinated) {
-        // A coordinated candidate must HEAD its own phrase: in
-        // "photos of the kitchen and sales floor" the word sales
-        // modifies a place head and stays premises; in "photos
-        // and marketing services" the phrase head is a good
-        // (Terra, round 19).
-        if (!/^(?:floor|office|room|showroom|department|dept|area|counter|center|centre|wall|ceiling|door|kitchen|bathroom|basement|attic|garage|yard|pool|deck|patio|porch|entrance|lobby|hallway|closet|pantry|laundry)$/.test(after1)) return true;
+        // A coordinated candidate counts only when its phrase
+        // head is a seller good or the candidate is itself the
+        // head: "photos of the kitchen and sales floor/warehouse/
+        // suite" stays premises whatever the room is called —
+        // place names are open, good heads are the closed set —
+        // while "photos and marketing services" is a pitch
+        // (Terra, rounds 19–20).
+        if (after1 === "" || /^(?:services|service|support|leads|customers|clients|bookings|sales|marketing|seo|campaigns|campaign|strategy|solutions|packages|package|materials|content|ads|advertising|design|development|management|consulting|training|growth|automation|software|systems|appointments|funnel|pipeline|team|experts|specialists|professionals|agency|for|to|and|plus|with|in|of)$/.test(after1)) return true;
       }
       continue;
     }
