@@ -267,32 +267,49 @@ function modalTailIsPitch(rawTail) {
               // description of the premises instead ("for the
               // contractors who work here") (Terra, round 31).
               if (!audienceOrGoodAfterPlace && (wk === "for" || wk === "to")) {
-                // Resolve the segment head over articles and
-                // adjectives. A place or work/project head is a
-                // purpose ("for the new building", "for the
-                // renovations"), never an audience. A people or
-                // group head is the audience even with a relative
-                // clause ("for plumbers who need more work") —
-                // unless the clause anchors those people to the
-                // premises ("for the contractors who work here").
-                // Any other head counts only bare (Terra, r31-32).
+                // Resolve the segment head as its LAST content
+                // word before a relative pronoun or a new
+                // boundary — adjectives are open, the head is
+                // positional ("for the major renovation"). A
+                // place or work/project head is a purpose. Any
+                // other head is the audience: bare, or under a
+                // relative clause that does not anchor it to the
+                // premises — an anchor is a place-bound verb
+                // right before here/there ("who work here"),
+                // while "who need more work here" still names
+                // the audience (Terra, rounds 31-33).
                 let head = "";
                 let relClause = false;
                 let locativeClause = false;
+                const segWords = [];
                 for (let j = k + 1; j < words.length; j++) {
                   const wj = words[j] ?? "";
                   if (/^(?:who|that|which)$/.test(wj)) { relClause = true; continue; }
-                  if (relClause && /^(?:here|there)$/.test(wj)) locativeClause = true;
-                  if (head) continue;
-                  if (/^(?:the|a|an|your|our|my|their|its|this|these|those)$/.test(wj) || /ly$/.test(wj) || /(?:ed|ing)$/.test(wj) || /^(?:very|also|just|really|now|then|all|more|much|many|such|other|another|additional|same|new|local|professional|high|top|best|great|full|complete|custom|digital|online|social|strategic|creative|integrated|dedicated|experienced|certified|licensed|insured|trusted|reliable|affordable|exclusive|premium|qualified|selected|carefully|large|private|small|big|modern|commercial|residential)$/.test(wj)) continue;
+                  if (relClause) { segWords.push(wj); continue; }
+                  if (/^(?:for|to|with|in|of|on|at)$/.test(wj)) break;
+                  // Place and work heads first: "building" is a
+                  // noun despite its -ing ending.
+                  if (PLACE_HEAD_RE.test(wj) || /^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation)$/.test(wj)) { head = wj; continue; }
+                  if (/^(?:the|a|an|your|our|my|their|its|this|these|those)$/.test(wj) || /ly$/.test(wj) || /(?:ed|ing)$/.test(wj)) continue;
                   head = wj;
                 }
-                if (head && !PLACE_HEAD_RE.test(head) && !/^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation)$/.test(head)) {
-                  if (/^(?:contractors?|plumbers?|roofers?|electricians?|business|businesses|company|companies|owners?|prospects?|firms?|clients?|customers?|professionals?|teams?|builders?|realtors?|agents?|brokers?|tradespeople|handymen|mechanics?|dentists?|lawyers?|doctors?|practices?|clinics?)$/.test(head)) {
-                    if (!locativeClause) audienceOrGoodAfterPlace = true;
-                  } else if (!relClause) {
-                    audienceOrGoodAfterPlace = true;
+                // Locative anchor: the clause's MAIN verb is
+                // place-bound and takes here/there ("who work
+                // here", "who are based here"). A place word
+                // later in the clause is an object, not the
+                // anchor ("who need more work here").
+                {
+                  let v = 0;
+                  while (v < segWords.length && /^(?:are|is|was|were|be|been|do|does|did|have|has|had|very|also|just|really)$/.test(segWords[v])) v++;
+                  const mainVerb = segWords[v] ?? "";
+                  if (/^(?:work|works|working|based|located|operate|operates|operating|live|lives|living|sit|sits|headquartered|stationed)$/.test(mainVerb)) {
+                    for (let j = v + 1; j < Math.min(v + 3, segWords.length); j++) {
+                      if (/^(?:here|there)$/.test(segWords[j])) locativeClause = true;
+                    }
                   }
+                }
+                if (head && !PLACE_HEAD_RE.test(head) && !/^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation)$/.test(head)) {
+                  if (!relClause || !locativeClause) audienceOrGoodAfterPlace = true;
                 }
               }
               isPitchPhrase = audienceOrGoodAfterPlace || lastNounGood;
