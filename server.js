@@ -361,7 +361,7 @@ function modalTailIsPitch(rawTail) {
                           if (progressive && /ing$/.test(vc)) {
                             const vcAt = toks.indexOf(vc);
                             const placeFollows = toks.slice(vcAt + 1, vcAt + 3).some((t) => PLACE_HEAD_RE.test(t ?? ""));
-                            const actionVerb = /^(?:sell|offer|open|rent|leas|generat|market|promot|launch|build|develop|expand|operat|manag|provid|deliver|supply|recruit|hir)/.test(vc);
+                            const actionVerb = /^(?:sell|offer|open|rent|buy|leas|generat|market|promot|launch|build|develop|operat|manag|provid|deliver|supply|recruit|hir)/.test(vc);
                             if (actionVerb || !placeFollows) { audiencePredicate = true; break; }
                           }
                           let phrase = false;
