@@ -165,9 +165,16 @@ function assessSpamWindow(input) {
         sellerModalMatch.index + sellerModalMatch[0].length,
         sellerModalMatch.index + sellerModalMatch[0].length + 50,
       );
-      const logistics = /\b(?:photos?|pictures?|videos?|access|keys?|entry|entrance|parking|address|information|details)\b/.test(tail);
-      const pitchObject = /\b(?:proposal|report|audit|portfolio|marketing|seo|leads?|customers?)\b/.test(tail);
-      sellerVoiceSuppressed = logistics && !pitchObject;
+      // Position decides: if the logistics object comes first, the
+      // sender is talking about the visit ("send photos ... and
+      // report the damage", "provide access to the customer
+      // property"); a pitch object only vetoes when it leads
+      // ("send a proposal ..."). Word-presence alone kept
+      // false-blocking customers on report/proposal/customer
+      // used in customer senses (Terra, round 7).
+      const logisticsIdx = tail.search(/\b(?:photos?|pictures?|videos?|access|keys?|entry|entrance|parking|address|information|details)\b/);
+      const pitchIdx = tail.search(/\b(?:proposal|report|audit|portfolio|marketing|seo|leads?|customers?)\b/);
+      sellerVoiceSuppressed = logisticsIdx >= 0 && (pitchIdx < 0 || logisticsIdx < pitchIdx);
     }
   }
   const directSellerOffer = /\b(?:i|we|our agency|our company|our team)\s+(?:sell|provide|offer)\b/;
