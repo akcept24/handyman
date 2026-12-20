@@ -21,6 +21,9 @@ const obviousSpam = [
   'We can provide highly qualified leads for contractors.',
   'We can provide high quality leads for contractors.',
   'We can provide qualified leads for contractors. Customer address is required.',
+  'We can provide leads, for contractors.',
+  'We can provide leads for contractors, with customer address.',
+  'We can provide carefully selected highly qualified local leads for contractors.',
   'Would you be interested in a new booking platform for your company?',
   'Would you be interested in improving your Google rankings?',
   'Can I send you a proposal for a booking system?',
@@ -83,6 +86,7 @@ const obviousSpam = [
 ];
 
 const legitimateLeads = [
+  'Found on Google. We can send photos, and a report. Please send pricing.',
   'Found you on Google. We can send a report of the damage and photos. Please send pricing.',
   'Found you on Google. We can send the customer address and access details. Please send pricing.',
   'Found you on Google. We can send your proposal back with photos. Please send pricing.',

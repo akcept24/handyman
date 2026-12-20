@@ -139,24 +139,40 @@ function modalTailIsPitch(rawTail) {
   // NEXT sentence ("...leads for contractors. Customer address is
   // required.") must not suppress this modal (Terra, round 10).
   const tail = rawTail.split(/[.!?;]/)[0] ?? '';
-  if (/\byour\s+proposal\s+back\b/.test(tail)) return false;
-  if (/\bcustomer\s+(?:address|property|home|house|location)\b/.test(tail)) return false;
-  if (/\breport\s+of\s+the\s+(?:damage|problem|issue|work|leak)\b/.test(tail)) return false;
-  if (/\bexamples?\s+of\s+(?:the|my)\b/.test(tail)) return false;
-  // Among the first few content words, whichever object family shows
-  // up first decides — enumerating pitch adjectives ("highly
-  // qualified leads", "high quality leads") can never be complete,
-  // so adjectives are simply content words the scan steps over
-  // until it meets an object from either family (Terra, round 10).
+  // Words are punctuation-stripped ("photos," is photos) and scanned
+  // for the first object family — pitch or customer — among the
+  // first content words; adjectives are stepped over, never listed
+  // (Terra, rounds 10–11).
   const words = tail
     .trim()
     .split(/\s+/)
-    .filter(w => !/^(?:you|us|a|an|the|our|your|my|more|some|free)$/.test(w));
-  for (const w of words.slice(0, 4)) {
-    if (/^(?:leads?|customers?|clients?|bookings?|sales|marketing|seo|proposals?|portfolio|brochure|flyer|audit|examples?|report)$/.test(w)) return true;
-    if (/^(?:photos?|pictures?|videos?|access|keys?|entry|entrance|parking|address|details|information)$/.test(w)) return false;
+    .map(w => w.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, ''))
+    .filter(w => w && !/^(?:you|us|a|an|the|our|your|my|more|some|free)$/.test(w));
+  let firstPitchIdx = -1;
+  let firstFamily = null;
+  let cursor = 0;
+  for (const w of words.slice(0, 8)) {
+    const at = tail.indexOf(w, cursor);
+    if (at >= 0) cursor = at + w.length;
+    if (/^(?:leads?|customers?|clients?|bookings?|sales|marketing|seo|proposals?|portfolio|brochure|flyer|audit|examples?|report)$/.test(w)) {
+      firstFamily = "pitch";
+      firstPitchIdx = at;
+      break;
+    }
+    if (/^(?:photos?|pictures?|videos?|access|keys?|entry|entrance|parking|address|details|information)$/.test(w)) {
+      firstFamily = "customer";
+      break;
+    }
   }
-  return false;
+  if (firstFamily !== "pitch") return false;
+  // A customer exception rescues the modal only when the exception
+  // phrase starts at or before the pitch object ("report of the
+  // damage", "your proposal back", "customer address"); an exception
+  // trailing a real pitch object ("leads ..., with customer
+  // address") does not suppress it (Terra, round 11).
+  const exc = tail.match(/\byour\s+proposal\s+back\b|\bcustomer\s+(?:address|property|home|house|location)\b|\breport\s+of\s+the\s+(?:damage|problem|issue|work|leak)\b|\bexamples?\s+of\s+(?:the|my)\b/);
+  if (exc && exc.index !== undefined && exc.index <= firstPitchIdx) return false;
+  return true;
 }
 
 function assessSpamWindow(input) {
