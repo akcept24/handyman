@@ -115,9 +115,9 @@ function assessSpam(input) {
   const digits = clean(input?.phone, 30).replace(/\D/g, '');
   const reasons = [];
 
-  const physicalObject = /\b(?:door|gate|fence|shel(?:f|ves|ving)|cabinet|wall|ceiling|drywall|furniture|desk|table|chair|bed|fan|garbage disposal|disposal|tv|monitor|tablet|display|kiosk|bracket|faucet|sink|toilet|trim|baseboard|window|curtain|rod|sign|fixture|light|lock|hinge|closer|outlet cover|room|office|studio|garage|home|apartment|damage|washing machine|dryer|dishwasher|refrigerator|fridge|oven|stove|water heater|air conditioner|furnace|pipes?|drain|leak|cleaning)\b/;
-  const strongPhysicalObject = /\b(?:door|gate|fence|shel(?:f|ves|ving)|cabinet|wall|ceiling|drywall|furniture|desk|table|chair|bed|fan|garbage disposal|disposal|tv|monitor|tablet|display|kiosk|bracket|faucet|sink|toilet|trim|baseboard|window|curtain|rod|sign|fixture|light|lock|hinge|closer|outlet cover|damage|washing machine|dryer|dishwasher|refrigerator|fridge|oven|stove|water heater|air conditioner|furnace|pipes?|drain|leak|cleaning)\b/;
-  const physicalAction = /\b(?:repair(?:s|ed|ing)?|fix(?:es|ed|ing)?|install(?:ation|ations|ed|ing)?|mount(?:ed|ing)?|assembl(?:y|ies|e|ed|ing)|paint(?:ed|ing)?|patch(?:ed|ing)?|anchor(?:ed|ing)?|replac(?:ement|ements|e|ed|ing)|hang|hung|adjust(?:ed|ing)?|remount(?:ed|ing)?|build|built|add|adding|set up|clean(?:s|ed|ing)?|leak(?:s|ed|ing)?)\b/;
+  const physicalObject = /\b(?:door|gate|fence|shel(?:f|ves|ving)|cabinet|wall|ceiling|drywall|furniture|desk|table|chair|bed|fan|garbage disposal|disposal|tv|monitor|tablet|display|kiosk|bracket|faucet|sink|toilet|trim|baseboard|window|curtain|rod|sign|fixture|light|lock|hinge|closer|outlet cover|room|office|studio|garage|home|apartment|damage|washing machine|dryer|dishwasher|refrigerator|fridge|oven|stove|water heater|air conditioner|furnace|pipes?|drain|leak|deep cleaning|house cleaning|home cleaning)\b/;
+  const strongPhysicalObject = /\b(?:door|gate|fence|shel(?:f|ves|ving)|cabinet|wall|ceiling|drywall|furniture|desk|table|chair|bed|fan|garbage disposal|disposal|tv|monitor|tablet|display|kiosk|bracket|faucet|sink|toilet|trim|baseboard|window|curtain|rod|sign|fixture|light|lock|hinge|closer|outlet cover|damage|washing machine|dryer|dishwasher|refrigerator|fridge|oven|stove|water heater|air conditioner|furnace|pipes?|drain|leak|deep cleaning|house cleaning|home cleaning)\b/;
+  const physicalAction = /\b(?:repair(?:s|ed|ing)?|fix(?:es|ed|ing)?|install(?:ation|ations|ed|ing)?|mount(?:ed|ing)?|assembl(?:y|ies|e|ed|ing)|paint(?:ed|ing)?|patch(?:ed|ing)?|anchor(?:ed|ing)?|replac(?:ement|ements|e|ed|ing)|hang|hung|adjust(?:ed|ing)?|remount(?:ed|ing)?|build|built|add|adding|set up|clean(?:s|ed|ing)?|leak(?:s|ed|ing))\b/;
   const digitalOnlyInstallation = /\b(?:build|create|design|redesign|improve|optimize)\s+(?:your\s+)?websites?\b|\b(?:install|add)\b.{0,40}\b(?:software|booking system|online booking)\b/.test(message)
     && !strongPhysicalObject.test(message);
   const repairIntent = physicalObject.test(message) && physicalAction.test(message) && !digitalOnlyInstallation;
@@ -142,6 +142,14 @@ function assessSpam(input) {
     || websiteService.test(message) || directRankingPitch.test(message);
   const sellerDetected = sellerVoice.test(message) || compactSeller.test(compact);
   const ctaDetected = salesCta.test(message) || compactSalesCta.test(compact);
+  // Offer-side CTAs: phrases where the SENDER offers something to the
+  // business (a proposal, a free audit, a call, more customers). The
+  // buyer-side "send pricing / send details" is deliberately NOT here:
+  // a customer asking for a quote uses the same words, and that request
+  // alone must never act as the seller signal (Terra rounds 1–2).
+  const offerCta = /\b(?:would you be interested|are you interested|interested\??|can i send|may i send|contact us|learn more|email me(?: for (?:details|pricing))?|reply(?: for| if)?|send (?:you )?(?:a )?(?:proposal|examples)|book a quick call|quick call|free (?:website )?(?:audit|report)|complimentary (?:audit|analysis)|pay per lead|guarantee|let us|get more customers|more customers|grow(?:ing)? your (?:business|customer base)|miss out on|lost jobs|loses jobs|costs you customers|competitors rank|convert more visitors|discuss more customers)\b/;
+  const compactOfferCta = /(?:wouldyoubeinterested|areyouinterested|canisend|mayisend|replyfor|sendproposal|sendexamples|quickcall|freeaudit|freewebsiteaudit|freereport|complimentaryanalysis|payperlead|growyourbusiness|missouton|lostjobs|losesjobs|costsyoucustomers|convertmorevisitors|getmorecustomers|morecustomers)/;
+  const offerDetected = offerCta.test(message) || compactOfferCta.test(compact);
   const standaloneSalesClause = message.split(/[.!?;\n]+/).some(clause => {
     const clauseCompact = clause.replace(/[^a-z0-9]+/g, '');
     const clauseTopic = marketingTopic.test(clause) || compactMarketing.test(clauseCompact);
@@ -152,7 +160,7 @@ function assessSpam(input) {
   const shortPitch = message.split(/\s+/).length <= 12
     && /\b(?:seo services|booking software|website redesign|lead generation|marketing partnership)\b/.test(message)
     && /\b(?:contractors?|handymen|business|company|interested|reply|pricing|call)\b/.test(message);
-  const promotionalArtifact = /\b(?:complimentary\b.{0,40}\b(?:analysis|audit)|see our (?:lead|marketing) packages?|customer acquisition services?|lead packages?)\b/.test(message);
+  const promotionalArtifact = /\b(?:complimentary\b.{0,40}\b(?:analysis|audit)|see our (?:lead|marketing) packages?|customer acquisition services?|lead packages?|pay per lead)\b/.test(message);
   // Directory / catalogue listing pitches (observed live 2026-12-18: a
   // "travel catalogue" offering to "add your business" through the lead
   // form). The explicit phrases are unambiguous — a customer never asks to
@@ -163,11 +171,15 @@ function assessSpam(input) {
   // need my faucet fixed"), so an explicit phrase immediately preceded
   // by a negation does not decide on its own (Terra finding, 2026-12-20,
   // first caught on the Beckloop booking port of this classifier).
-  const listingMatch = message.match(/\b(?:add|list) your (?:business|company)\b|\bclaim your (?:free )?(?:business )?listing\b|\bfree (?:business )?listing\b/);
+  // EVERY occurrence is checked: a negated first mention must not
+  // shield a real pitch later in the same text (Terra, round 2).
   let listingPitchExplicit = false;
-  if (listingMatch && listingMatch.index !== undefined) {
-    const before = message.slice(Math.max(0, listingMatch.index - 30), listingMatch.index);
-    listingPitchExplicit = !/\b(?:do not|don't|never|not)\s+(?:\w+\s+){0,2}$/.test(before);
+  for (const m of message.matchAll(/\b(?:add|list) your (?:business|company)\b|\bclaim your (?:free )?(?:business )?listing\b|\bfree (?:business )?listing\b/g)) {
+    const before = message.slice(Math.max(0, (m.index ?? 0) - 30), m.index ?? 0);
+    if (!/\b(?:do not|don't|never|not)\s+(?:\w+\s+){0,2}$/.test(before)) {
+      listingPitchExplicit = true;
+      break;
+    }
   }
   const listingPitchSoft = /\bwe run\b.{0,80}\b(?:catalogue|catalog|directory|guide|portal)\b/.test(message)
     || /\bour\s+(?:travel\s+)?(?:catalogue|catalog|directory|guide|portal)\b/.test(message)
@@ -187,7 +199,21 @@ function assessSpam(input) {
   // add/list the business itself, and the pitch can borrow repair
   // vocabulary ("add ... home services directory") that would otherwise
   // earn the repair-intent discount and stay under the threshold.
-  const commercialSolicitation = score >= 5 || listingPitchExplicit;
+  // A bare topic+CTA accumulation is NOT enough on its own: a customer
+  // who "found you on Google" and asks to "send pricing" for a service
+  // the dictionaries do not cover (lawn mowing, pest control, HVAC,
+  // moving...) reaches the same score as a pitch. Blocking requires a
+  // seller-side signal — a seller voice, a promotional URL or artifact
+  // with a topic, a short-pitch shape — or one of the standalone pitch
+  // patterns (Terra, round 2, 2026-12-20).
+  const strongSignal = sellerDetected
+    || offerDetected
+    || (promotionalUrl && topicDetected)
+    || (promotionalArtifact && topicDetected)
+    || shortPitch;
+  const commercialSolicitation = listingPitchExplicit
+    || spacedBookingPitch || businessNeedsMarketing || directRankingPitch.test(message)
+    || (score >= 5 && strongSignal);
 
   if (commercialSolicitation) reasons.push('commercial-solicitation');
   // NANP fictional-use range: any area code + 555 exchange + 0100–0199
@@ -943,7 +969,12 @@ function createApp(options = {}) {
         sendJson(res, 400, { success: false, message: 'Invalid request data.' });
         return;
       }
-      const spamAssessment = assessSpam(input);
+      // Name is assessed separately as well: a pitch smuggled into the
+      // name field must not slip past an empty message, and a long
+      // message must not push it out of the analysis window (Terra,
+      // 2026-12-20, from the Beckloop booking port review).
+      const spamAssessments = [assessSpam(input), assessSpam({ ...input, message: input.name })];
+      const spamAssessment = spamAssessments.find(a => a.blocked) || spamAssessments[0];
       const result = validateLead(input);
       if (!result.valid) {
         sendJson(res, 400, { success: false, message: result.errors[0], errors: result.errors });

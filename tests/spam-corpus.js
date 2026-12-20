@@ -10,6 +10,8 @@ const obviousSpam = [
   'Not having online booking costs you customers. Would you be interested?',
   'I help businesses get more bookings with automated scheduling.',
   'I help local businesses improve SEO and attract customers.',
+  'I help local cleaning businesses improve SEO and attract customers.',
+  'Please do not add your business to any directory. Add your business to our directory.',
   'Would you be interested in a new booking platform for your company?',
   'Would you be interested in improving your Google rankings?',
   'Can I send you a proposal for a booking system?',
@@ -72,6 +74,12 @@ const obviousSpam = [
 ];
 
 const legitimateLeads = [
+  'Found on Google, please send pricing for lawn mowing.',
+  'Found on Google, please send pricing for pest control.',
+  'Found on Google, please send pricing for pool maintenance.',
+  'Found on Google, please send pricing for tree removal.',
+  'Found on Google, please send pricing for HVAC service.',
+  'Found on Google, please send pricing for moving services.',
   'Found on Google, please send pricing for deep cleaning.',
   'Found on Google, need washing machine repair, please send pricing.',
   'Found on Google, please send pricing for leaking pipes.',
