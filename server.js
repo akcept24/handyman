@@ -328,7 +328,7 @@ function modalTailIsPitch(rawTail) {
                         for (let q = j + 1; q < segWords.length; q++) { const t = segWords[q] ?? ""; if (/^(?:the|a|an|very|also|just|really)$/.test(t)) continue; if (!nx) { nx = t; continue; } nx2 = t; break; }
                         if (/^(?:work|works|working|based|located|operate|operates|operating|live|lives|living|sit|sits|headquartered|stationed)$/.test(nx)) continue;
                         if (/^(?:are|is|was|were|be|been)$/.test(nx) && /^(?:based|located|headquartered|stationed|working|operating|living|sitting)$/.test(nx2)) continue;
-                        if (/^(?:are|is|was|were|be|been|will|would|can|could|shall|should|may|might|do|does|did|have|has|had)$/.test(nx) || /(?:ing|ed)$/.test(nx) || /^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens)$/.test(nx)) { audiencePredicate = true; break; }
+                        if (/^(?:are|is|was|were|be|been|will|would|can|could|shall|should|may|might|do|does|did|have|has|had)$/.test(nx) || /(?:ing|ed)$/.test(nx) || /^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens)$/.test(nx) || (!PLACE_HEAD_RE.test(nx) && !/^(?:sales|marketing|seo|services?|offices?|space|spaces|team|staff|support|customers?|clients?|contractors?|business|businesses|companies|company|people|owners?|residents?|tenants?|workers?|leads|jobs?|work|revenue)$/.test(nx) && !/(?:tion|sion|ness|ment|ity|ies|es|s)$/.test(nx))) { audiencePredicate = true; break; }
                         continue;
                       }
                       if (/(?:ing|ed)$/.test(sw) && !PLACE_HEAD_RE.test(sw)) {
@@ -338,10 +338,18 @@ function modalTailIsPitch(rawTail) {
                         // participle is the local predicate itself
                         // ("and are based there").
                         if (/^(?:based|located|headquartered|stationed)$/.test(sw)) continue;
-                        if (/ed$/.test(sw)) {
-                          let adj = false;
-                          for (let q = j + 1; q < Math.min(j + 4, segWords.length); q++) { const qw = segWords[q] ?? ""; if (PLACE_HEAD_RE.test(qw)) { adj = true; break; } if (/^(?:but|and|or|yet|nor|so|here|there)$/.test(qw)) break; }
-                          if (adj) continue;
+                        {
+                          // Participle adjectives inside a place
+                          // phrase ("in the existing building"):
+                          // a place noun follows within the
+                          // phrase. -ing forms count only after
+                          // the phrase's preposition.
+                          const inPhrase = segWords.slice(v + 1, j).some((t) => /^(?:in|at|on)$/.test(t ?? ""));
+                          if (/ed$/.test(sw) || inPhrase) {
+                            let adj = false;
+                            for (let q = j + 1; q < Math.min(j + 4, segWords.length); q++) { const qw = segWords[q] ?? ""; if (PLACE_HEAD_RE.test(qw)) { adj = true; break; } if (/^(?:but|and|or|yet|nor|so|here|there)$/.test(qw)) break; }
+                            if (adj) continue;
+                          }
                         }
                         audiencePredicate = true; break;
                       }
