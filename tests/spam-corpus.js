@@ -206,6 +206,8 @@ const legitimateLeads = [
   'Found on Google. We can provide photos of the kitchen and marketing services and sales office for the contractors who work in the building and modern offices. Please send pricing.',
   'Found on Google. We can provide photos of the kitchen and marketing services and sales office for the contractors who are working in the building and adjoining offices. Please send pricing.',
   'Found on Google. We can provide photos of the kitchen and marketing services and sales office for the contractors who are working in the building and surrounding offices. Please send pricing.',
+  'Found on Google. We can provide photos of the kitchen and marketing services and sales office for the contractors who are working in the building and the existing offices. Please send pricing.',
+  'Found on Google. We can provide photos of the kitchen and marketing services and sales office for the contractors who are working in the building and remaining offices. Please send pricing.',
   'Found on Google. We can provide photos of the kitchen and marketing services and sales office for the broken roof. Please send pricing.',
   'Found on Google. We can provide photos of the kitchen and marketing services and sales office for the electrical panel. Please send pricing.',
   'Found on Google. We can provide photos of the kitchen and marketing services and sales office for the leaking shower. Please send pricing.',
