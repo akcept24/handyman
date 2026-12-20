@@ -367,9 +367,30 @@ function modalTailIsPitch(rawTail) {
                             // the form ("actively expanding
                             // offices") or a possessive object
                             // after it ("expanding their offices").
-                            const adverbBefore = toks.slice(0, vcAt).some((t) => /ly$/.test(t ?? ""));
-                            const possessiveAfter = /^(?:their|our|your|his|her|its)$/.test(toks[vcAt + 1] ?? "");
-                            if (actionVerb || !placeFollows || adverbBefore || possessiveAfter) { audiencePredicate = true; break; }
+                            // An article before the adverb
+                            // anchors a noun phrase instead
+                            // ("the rapidly expanding offices").
+                            // Articles never reach segWords (the
+                            // tokenizer drops them), so article
+                            // signals are read on the normalized
+                            // tail text itself: an article (plus
+                            // an optional adverb) right before the
+                            // form anchors a noun phrase.
+                            const articleAnchored = new RegExp("\\b(?:the|a|an) (?:\\w+ly )?" + vc + "\\b").test(tail);
+                            const adverbBefore = !articleAnchored && toks.slice(0, vcAt).some((t) => /ly$/.test(t ?? ""));
+                            // Object markers are read on the RAW
+                            // segment (toks drops articles): a
+                            // possessive, article or quantifier
+                            // right after the form introduces its
+                            // object ("expanding their offices",
+                            // "expanding the offices", "expanding
+                            // several offices").
+                            let vcRaw = -1;
+                            for (let q = j + 1; q < segWords.length; q++) { if ((segWords[q] ?? "") === vc) { vcRaw = q; break; } }
+                            const afterVc = vcRaw >= 0 ? (segWords[vcRaw + 1] ?? "") : "";
+                            const possessiveAfter = /^(?:their|our|your|his|her|its)$/.test(afterVc);
+                            const objectMarkerAfter = /^(?:several|any|many|few|all|both|each|two|three|four|five)$/.test(afterVc) || new RegExp("\\b" + vc + " (?:the|a|an) \\w").test(tail);
+                            if (actionVerb || !placeFollows || adverbBefore || possessiveAfter || objectMarkerAfter) { audiencePredicate = true; break; }
                           }
                           let phrase = false;
                           for (let q = 0; q < Math.min(3, toks.length); q++) { const t = toks[q] ?? ""; if (PLACE_HEAD_RE.test(t)) { phrase = true; break; } if (/^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens|sell|sells|offer|offers|generate|generates)$/.test(t)) break; }
