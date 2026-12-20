@@ -245,6 +245,7 @@ function modalTailIsPitch(rawTail) {
         // by "and" before a new premises phrase still counts
         // ("marketing services and office space" sells both).
         let lastNounGood = false;
+        let lastNounWasHeadGood = false;
         let nounSeen = false;
         let andAfterGood = false;
         let isPitchPhrase = false;
@@ -254,24 +255,41 @@ function modalTailIsPitch(rawTail) {
             isPitchPhrase = lastNounGood || !nounSeen;
             break;
           }
-          if (/^(?:and|plus)$/.test(wk)) {
-            if (lastNounGood) andAfterGood = true;
+          if (/^(?:and|plus)$/.test(wk) || ((wk === "together" || wk === "along") && (words[k + 1] ?? "") === "with")) {
+            if (wk === "together" || wk === "along") k++;
+            // Only a HEAD good closes its phrase at the
+            // coordination: "marketing services and office
+            // space" sells both, but in "support and sales
+            // room" the good words are joint modifiers of one
+            // place head (Terra, round 25).
+            if (lastNounWasHeadGood) andAfterGood = true;
             continue;
           }
           if (/^(?:floor|office|room|showroom|department|dept|area|counter|center|centre|wall|ceiling|door|kitchen|bathroom|basement|attic|garage|yard|pool|deck|patio|porch|entrance|lobby|hallway|closet|pantry|laundry|warehouse|suite|store|shop|building|house|home|unit|space|studio|facility|premises|hall|ballroom|cafeteria|gym|gymnasium|library|classroom|chapel|auditorium|theater|theatre|salon|spa|clinic|hospital|school|church|restaurant|bakery|brewery|winery|barn|shed|greenhouse|boathouse|clubhouse|firehouse|warehouse)$/.test(wk)) {
             isPitchPhrase = andAfterGood;
             break;
           }
-          if (/^(?:services|service|support|leads|customers|clients|bookings|sales|marketing|seo|campaigns|campaign|strategy|solutions|packages|package|materials|content|ads|advertising|design|development|management|consulting|training|growth|automation|software|systems|appointments|funnel|pipeline|team|experts|expertise|specialists|professionals|agency|operations|advice|audits|audit|analytics|branding)$/.test(wk)) {
+          if (/^(?:services|service|leads|customers|clients|bookings|campaigns|campaign|strategy|solutions|packages|package|materials|content|ads|advertising|design|development|management|consulting|training|growth|automation|software|systems|appointments|funnel|pipeline|operations|advice|audits|audit|analytics|branding|expertise)$/.test(wk)) {
             lastNounGood = true;
+            lastNounWasHeadGood = true;
             nounSeen = true;
             continue;
           }
+          if (/^(?:support|sales|marketing|seo|team|experts|specialists|professionals|agency)$/.test(wk)) {
+            lastNounGood = true;
+            lastNounWasHeadGood = false;
+            nounSeen = true;
+            continue;
+          }
+          // Verb forms (tailored, designed, located...) never
+          // become the phrase head (Terra, round 25).
+          if (/(?:ed|ing)$/.test(wk)) continue;
           if (/ly$/.test(wk) || /^(?:very|also|just|really|now|then|here|there|all|more|much|many|such|other|another|same|new|local|professional|high|top|best|great|full|complete|custom|digital|online|social|strategic|creative|integrated|dedicated|experienced|certified|licensed|insured|trusted|reliable|affordable|exclusive|premium|qualified|selected|carefully|will|would|can|could|should|may|might|is|are|was|were|be|been|has|have|had|do|does|did)$/.test(wk)) continue;
           // Any other word is a noun-ish head candidate: it
           // becomes the current head until a later noun replaces
           // it ("support conference room" — room decides).
           lastNounGood = false;
+          lastNounWasHeadGood = false;
           nounSeen = true;
         }
         if (isPitchPhrase) return true;
