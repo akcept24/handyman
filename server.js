@@ -343,7 +343,15 @@ function modalTailIsPitch(rawTail) {
                           for (let q = j + 1; q < segWords.length && toks.length < 4; q++) { const t = segWords[q] ?? ""; if (/^(?:the|a|an)$/.test(t)) continue; toks.push(t); }
                           let progressive = false;
                           for (let q = 0; q + 1 < j; q++) { if (/^(?:are|is|was|were|be|been|am)$/.test(segWords[q] ?? "") && /ing$/.test(segWords[q + 1] ?? "")) progressive = true; }
-                          if (progressive && /ing$/.test(toks[0] ?? "")) { audiencePredicate = true; break; }
+                          // The predicate candidate is the first
+                          // non-adverb token ("and actively
+                          // selling offices"); known place
+                          // adjectives are not predicates even in
+                          // a progressive clause ("and adjoining
+                          // offices").
+                          let vc = "";
+                          for (const t of toks) { if (/ly$/.test(t ?? "")) continue; vc = t ?? ""; break; }
+                          if (progressive && /ing$/.test(vc) && !/^(?:nearby|adjacent|neighbouring|neighboring|surrounding|adjoining|connected|attached)$/.test(vc)) { audiencePredicate = true; break; }
                           let phrase = false;
                           for (let q = 0; q < Math.min(3, toks.length); q++) { const t = toks[q] ?? ""; if (PLACE_HEAD_RE.test(t)) { phrase = true; break; } if (/^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens|sell|sells|offer|offers|generate|generates)$/.test(t)) break; }
                           if (phrase) continue;
