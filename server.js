@@ -174,7 +174,29 @@ function modalTailIsPitch(rawTail) {
     // "bookings" is a seller good only when it does not hang on an
     // "of" ("a list of bookings" is the same customer possessive
     // family in practice).
-    const isStrong = strongRe.test(w) && !(/^(?:bookings?)$/.test(w) && (words[i - 1] ?? "") === "of");
+    // Role guards (Terra, round 15): strong words count only in
+    // their seller-goods role. "leads" as a verb takes a physical
+    // destination ("water that leads into the basement", "leads to
+    // the attic"); "sales/marketing" heading a place compound is
+    // the customer's premises ("the sales floor"); "clients" behind
+    // a possessive is the customer's own clientele. Neighbours are
+    // read from the raw tail because the filtered word stream drops
+    // possessives and articles.
+    const beforeMatch = tail.slice(0, at).match(/([a-z]+)\s*$/);
+    const before = beforeMatch?.[1] ?? "";
+    const afterMatch = tail.slice(at + w.length).match(/^\s*([a-z]+)?(?:\s+([a-z]+))?/);
+    const after1 = afterMatch?.[1] ?? "";
+    const after2 = afterMatch?.[2] ?? "";
+    let roleBlocked = false;
+    if (w === "leads" || w === "lead") {
+      roleBlocked = /^(?:into|from|through|down|up|in|on|toward|towards)$/.test(after1)
+        || (after1 === "to" && /^(?:the|a|an)$/.test(after2));
+    } else if (w === "sales" || w === "marketing") {
+      roleBlocked = /^(?:floor|office|department|dept|area|counter|room|center|centre)$/.test(after1);
+    } else if (w === "clients" || w === "client") {
+      roleBlocked = /^(?:our|your|their|my)$/.test(before);
+    }
+    const isStrong = strongRe.test(w) && !roleBlocked && !(/^(?:bookings?)$/.test(w) && (words[i - 1] ?? "") === "of");
     if ((isStrong || isCustomerWord) && !headsException) {
       if (isStrong) return true;
       if (!seenObject) {
@@ -199,7 +221,7 @@ function modalTailIsPitch(rawTail) {
   // water damage", "your proposal back", "customer address"); an
   // exception trailing a real pitch object ("leads ..., with
   // customer address") does not suppress it (Terra, rounds 11–14).
-  const exc = tail.match(/\byour proposal back\b|\bcustomer (?:address|property|home|house|location)\b|\breport of the (?:[a-z]+ )?(?:damage|problem|issue|work|leak)\b|\bexamples? of (?:the|my)\b/);
+  const exc = tail.match(/\byour proposal back\b|\bcustomer (?:address|property|home|house|location)\b|\breport of the (?:[a-z]+ ){0,2}?(?:damage|problem|issue|work|leak)\b|\bexamples? of (?:the|my)\b/);
   if (exc && exc.index !== undefined && exc.index <= firstWeakIdx) return false;
   return true;
 }
@@ -290,7 +312,7 @@ function assessSpamWindow(input) {
   if (canSendMatch && canSendMatch.index !== undefined) {
     const after = message
       .slice(canSendMatch.index, canSendMatch.index + 60)
-      .replace(/\breport[\s,]+of[\s,]+the[\s,]+(?:[a-z]+[\s,]+)?(?:damage|problem|issue|work|leak)\b/g, '');
+      .replace(/\breport[\s,]+of[\s,]+the[\s,]+(?:[a-z]+[\s,]+){0,2}?(?:damage|problem|issue|work|leak)\b/g, '');
     canSendOffer = (/\b(?:proposal|report|audit|portfolio|brochure|flyer|marketing|seo|lead)/.test(after)
         || /\bexamples?\s+of\s+our\b/.test(after) || /\bour\s+examples?\b/.test(after))
       && !/\b(?:photos?|pictures?|videos?|access|keys?|address|information|details of)/.test(after);
