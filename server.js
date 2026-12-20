@@ -389,7 +389,7 @@ function modalTailIsPitch(rawTail) {
                             const winText = clauseText.slice(winStart);
                             const vcIdx = winText.search(new RegExp("\\b" + vc + "\\b"));
                             const beforeVc = vcIdx >= 0 ? winText.slice(0, vcIdx).trimEnd() : "";
-                            const articleAnchored = /(?:the|a|an)(?: \w+){0,5}$/.test(beforeVc);
+                            const articleAnchored = /(?:the|a|an|our|your|his|her|its|their|my)(?: \w+){0,5}$/.test(beforeVc);
                             const adverbBefore = !articleAnchored && toks.slice(0, vcAt).some((t) => /ly$/.test(t ?? ""));
                             // Object markers are read on the RAW
                             // segment (toks drops articles): a
@@ -403,7 +403,7 @@ function modalTailIsPitch(rawTail) {
                             const afterVc = vcRaw >= 0 ? (segWords[vcRaw + 1] ?? "") : "";
                             const possessiveAfter = /^(?:their|our|your|his|her|its)$/.test(afterVc);
                             const afterVcText = vcIdx >= 0 ? (winText.slice(vcIdx + vc.length).trimStart().split(/\s+/)[0] ?? "") : "";
-                            const objectMarkerAfter = /^(?:several|any|many|few|all|both|each|two|three|four|five)$/.test(afterVc) || /^(?:the|a|an|these|those|this|that|some|multiple|several|any|many|few|all|both|each|numerous|additional|extra|further|countless|our|your|his|her|its|their|my|two|three|four|five|six|seven|eight|nine|ten)$/.test(afterVcText);
+                            const objectMarkerAfter = /^(?:several|any|many|few|all|both|each|two|three|four|five)$/.test(afterVc) || /^(?:the|a|an|these|those|this|that|some|multiple|several|any|many|few|all|both|each|numerous|additional|extra|further|countless|more|new|other|another|our|your|his|her|its|their|my|two|three|four|five|six|seven|eight|nine|ten)$/.test(afterVcText);
                             if (actionVerb || !placeFollows || adverbBefore || possessiveAfter || objectMarkerAfter) { audiencePredicate = true; break; }
                           }
                           let phrase = false;
