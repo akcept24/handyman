@@ -259,12 +259,22 @@ function modalTailIsPitch(rawTail) {
           const wk = words[k] ?? "";
           if (k === words.length || /^(?:for|to|with|in|of|on|at|that|which|who)$/.test(wk)) {
             if (closedBeforePlace) {
-              // The audience marker sits past the boundary
-              // preposition ("office space for contractors").
-              if (!audienceOrGoodAfterPlace) {
+              // The audience sits past the boundary preposition
+              // ("office space for contractors"): its first
+              // noun-ish word counts whatever it is called —
+              // audiences are an open class — UNLESS a relative
+              // clause follows it, which makes the segment a
+              // description of the premises instead ("for the
+              // contractors who work here") (Terra, round 31).
+              if (!audienceOrGoodAfterPlace && (wk === "for" || wk === "to")) {
+                let relClause = false;
+                let firstNounSeen = false;
                 for (let j = k + 1; j < words.length; j++) {
-                  if (/^(?:contractors?|business|businesses|companies|owners?|prospects?|firms?)$/.test(words[j] ?? "")) { audienceOrGoodAfterPlace = true; break; }
+                  const wj = words[j] ?? "";
+                  if (/^(?:who|that|which)$/.test(wj)) { relClause = true; break; }
+                  if (!firstNounSeen && !/^(?:the|a|an|your|our|my|their|its|this|these|those)$/.test(wj) && !/ly$/.test(wj) && !/(?:ed|ing)$/.test(wj)) firstNounSeen = !PLACE_HEAD_RE.test(wj);
                 }
+                if (firstNounSeen && !relClause) audienceOrGoodAfterPlace = true;
               }
               isPitchPhrase = audienceOrGoodAfterPlace || lastNounGood;
             } else {
