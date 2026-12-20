@@ -117,7 +117,7 @@ function assessSpam(input) {
   // (Terra, round 3). Reasons are unioned; any blocked window blocks.
   const reasons = new Set();
   let blocked = false;
-  for (let start = 0; start < raw.length && start <= 15000; start += 1500) {
+  for (let start = 0; start < raw.length && start <= 200000; start += 1500) {
     const part = assessSpamWindow({ ...input, message: raw.slice(start, start + 2000) });
     part.reasons.forEach(r => reasons.add(r));
     if (part.blocked) blocked = true;
@@ -146,6 +146,16 @@ function assessSpamWindow(input) {
   // seller ACTION — a bare modal is not a pitch: a customer says "we
   // can discuss the booking" too (Terra, round 3).
   const sellerVoice = /\b(?:i|we|our agency|our company|our team|a specialist|our specialists?)\s+(?:(?:offer|provide|sell|build|create|design|redesign|improve|optimize|generate|guarantee|specializes?|help|noticed|handle|add)\b|(?:can|could|would like to|want to)\s+(?:\w+ly\s+)?(?:add|build|create|design|redesign|improve|optimize|generate|guarantee|specialize|help|offer|provide|sell|handle|send|get|rank|boost|manage|grow)\b)/;
+  const sellerDirect = /\b(?:i|we|our agency|our company|our team|a specialist|our specialists?)\s+(?:offer|provide|sell|build|create|design|redesign|improve|optimize|generate|guarantee|specializes?|help|noticed|handle|add)\b/;
+  const sellerModalMatch = message.match(/\b(?:i|we|our agency|our company|our team|a specialist|our specialists?)\s+(?:can|could|would like to|want to)\s+(?:\w+ly\s+)?(add|build|create|design|redesign|improve|optimize|generate|guarantee|specialize|help|offer|provide|sell|handle|send|get|rank|boost|manage|grow)\b/);
+  // "We can provide access / keys / entry to the property" is a
+  // customer arranging the visit, not a seller offering a service: a
+  // modal whose only seller verb is "provide" with a visit-logistics
+  // object does not count as seller voice (Terra, round 4).
+  const buyerProvide = /\bprovide\s+(?:you\s+)?(?:with\s+)?(?:access|keys?|entry|entrance|parking|the address|photos?|pictures?|videos?|information|details)\b/.test(message);
+  const sellerVoiceSuppressed = Boolean(
+    sellerModalMatch && sellerModalMatch[1] === 'provide' && buyerProvide && !sellerDirect.test(message),
+  );
   const directSellerOffer = /\b(?:i|we|our agency|our company|our team)\s+(?:sell|provide|offer)\b/;
   const salesCta = /\b(?:would you be interested|are you interested|interested\??|can i send|may i send|contact us|learn more|email me(?: for (?:details|pricing))?|reply(?: for| if)?|send (?:you )?(?:a )?(?:proposal|pricing|examples|details)|book a quick call|quick call|free (?:website )?(?:audit|report)|complimentary (?:audit|analysis)|proposal|pricing|pay per lead|guarantee|let us|get more customers|more customers|grow(?:ing)? your (?:business|customer base)|miss out on|lost jobs|loses jobs|costs you customers|competitors rank|convert more visitors|discuss more customers)\b/;
   const b2bTarget = /\b(?:for (?:your|the) (?:business|company|website|site|handyman|contractor)|for contractors|for handymen|service businesses|home service companies)\b/;
@@ -160,16 +170,34 @@ function assessSpamWindow(input) {
   const compactSalesCta = /(?:wouldyoubeinterested|areyouinterested|canisend|mayisend|replyfor|sendproposal|sendpricing|sendexamples|senddetails|quickcall|freeaudit|freewebsiteaudit|freereport|complimentaryanalysis|payperlead|growyourbusiness|missouton|lostjobs|losesjobs|costsyoucustomers|convertmorevisitors)/;
   const topicDetected = marketingTopic.test(message) || compactMarketing.test(compact)
     || websiteService.test(message) || directRankingPitch.test(message);
-  const sellerDetected = sellerVoice.test(message) || compactSeller.test(compact);
+  const sellerDetected = (sellerVoice.test(message) && !sellerVoiceSuppressed) || compactSeller.test(compact);
   const ctaDetected = salesCta.test(message) || compactSalesCta.test(compact);
   // Offer-side CTAs: phrases where the SENDER offers something to the
   // business (a proposal, a free audit, a call, more customers). The
   // buyer-side "send pricing / send details" is deliberately NOT here:
   // a customer asking for a quote uses the same words, and that request
   // alone must never act as the seller signal (Terra rounds 1–2).
-  const offerCta = /\b(?:can i send|may i send|contact us|learn more|email me(?: for (?:details|pricing))?|reply(?: for| if)|send (?:you )?(?:a )?(?:proposal|examples)|book a quick call|quick call|free (?:website )?(?:audit|report)|complimentary (?:audit|analysis)|pay per lead|guarantee|let us\b(?!\s+know)|get more customers|more customers|grow(?:ing)? your (?:business|customer base)|miss out on|lost jobs|loses jobs|costs you customers|competitors rank|convert more visitors|discuss more customers)\b/;
-  const compactOfferCta = /(?:canisend|mayisend|replyfor|sendproposal|sendexamples|quickcall|freeaudit|freewebsiteaudit|freereport|complimentaryanalysis|payperlead|growyourbusiness|missouton|lostjobs|losesjobs|costsyoucustomers|convertmorevisitors|getmorecustomers|morecustomers)/;
-  const offerDetected = offerCta.test(message) || compactOfferCta.test(compact);
+  const offerCta = /\b(?:contact us|learn more|email me(?: for (?:details|pricing))?|reply(?: for| if)|send (?:you )?(?:a )?(?:proposal|examples)|book a quick call|quick call|free (?:website )?(?:audit|report)|complimentary (?:audit|analysis)|pay per lead|guarantee|let us\b(?!\s+know)|get more customers|more customers|grow(?:ing)? your (?:business|customer base)|miss out on|lost jobs|loses jobs|costs you customers|competitors rank|convert more visitors|discuss more customers)\b/;
+  const compactOfferCta = /(?:replyfor|sendproposal|sendexamples|quickcall|freeaudit|freewebsiteaudit|freereport|complimentaryanalysis|payperlead|growyourbusiness|missouton|lostjobs|losesjobs|costsyoucustomers|convertmorevisitors|getmorecustomers|morecustomers)/;
+  // "Can I send..." is an offer only when what is sent is a pitch
+  // object (proposal, report, examples, marketing material) — a
+  // customer sending photos or videos of the job is not pitching
+  // (Terra, round 4).
+  const canSendMatch = message.match(/\b(?:can i send|may i send)\b/);
+  let canSendOffer = false;
+  if (canSendMatch && canSendMatch.index !== undefined) {
+    const after = message.slice(canSendMatch.index, canSendMatch.index + 60);
+    canSendOffer = /\b(?:proposal|examples?|report|audit|portfolio|brochure|flyer|marketing|seo|lead)/.test(after)
+      && !/\b(?:photos?|pictures?|videos?|access|keys?|address|information|details of)/.test(after);
+  }
+  const compactCanSendIdx = compact.search(/(?:canisend|mayisend)/);
+  let compactCanSendOffer = false;
+  if (compactCanSendIdx >= 0) {
+    const tail = compact.slice(compactCanSendIdx, compactCanSendIdx + 60);
+    compactCanSendOffer = /(?:proposal|examples|report|audit|portfolio|brochure|flyer|marketing|seo|lead)/.test(tail)
+      && !/(?:photos|pictures|videos|access|keys|address|information)/.test(tail);
+  }
+  const offerDetected = offerCta.test(message) || compactOfferCta.test(compact) || canSendOffer || compactCanSendOffer;
   // Interest phrases ("are you interested") are seller signals ONLY
   // when the thing offered is not a service need: a customer asks "are
   // you interested in cleaning my gutters?" too. So an interest phrase

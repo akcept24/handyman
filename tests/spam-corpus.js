@@ -74,6 +74,8 @@ const obviousSpam = [
 ];
 
 const legitimateLeads = [
+  'Found on Google. Can I send photos of my lawn for a quote?',
+  'I found you on Google. We can provide access to the property. Please send pricing.',
   'I need lawn mowing and found you via online booking. Please reply.',
   'I found you through online booking. Are you interested in cleaning my gutters?',
   'I need lawn mowing. We can discuss the online booking system. Please send pricing.',
