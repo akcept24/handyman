@@ -403,16 +403,16 @@ function modalTailIsPitch(rawTail) {
                             const afterVc = vcRaw >= 0 ? (segWords[vcRaw + 1] ?? "") : "";
                             const possessiveAfter = /^(?:their|our|your|his|her|its)$/.test(afterVc);
                             const afterVcText = vcIdx >= 0 ? (winText.slice(vcIdx + vc.length).trimStart().split(/\s+/)[0] ?? "") : "";
-                            const strongMarkerAfter = /^(?:several|any|many|few|all|both|each|two|three|four|five)$/.test(afterVc) || /^(?:the|a|an|these|those|this|that|some|multiple|several|any|many|few|all|both|each|numerous|additional|extra|further|countless|more|our|your|his|her|its|their|my|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)$/.test(afterVcText) || /^\d+$/.test(afterVcText);
+                            const strongMarkerAfter = /^(?:several|any|many|few|all|both|each|two|three|four|five)$/.test(afterVc) || /^(?:the|a|an|these|those|this|that|some|multiple|several|any|many|few|all|both|each|numerous|additional|extra|further|countless|more|our|your|his|her|its|their|my|two|three|four|five|one|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)$/.test(afterVcText) || /^\d+$/.test(afterVcText);
                             // Adjective-class markers (new, other,
                             // larger) count only when the phrase
                             // is not already anchored as a noun
                             // phrase by a determiner before the
                             // modifiers ("our rapidly expanding
                             // new offices").
-                            const weakMarkerAfter = /^(?:new|other|another|larger|bigger|smaller|greater|newer|fresh|modern|spacious|existing|current|present|large|small|huge|vast)$/.test(afterVcText);
+                            const weakMarkerAfter = /^(?:new|old|other|another|larger|bigger|smaller|greater|newer|fresh|modern|spacious|existing|current|present|large|small|huge|vast)$/.test(afterVcText) || /ed$/.test(afterVcText);
                             const objectMarkerAfter = !articleAnchored && (strongMarkerAfter || weakMarkerAfter);
-                            if (actionVerb || !placeFollows || adverbBefore || possessiveAfter || objectMarkerAfter) { audiencePredicate = true; break; }
+                            if (!articleAnchored && (actionVerb || !placeFollows || adverbBefore || possessiveAfter || objectMarkerAfter)) { audiencePredicate = true; break; }
                           }
                           let phrase = false;
                           for (let q = 0; q < toks.length; q++) { const t = toks[q] ?? ""; if (PLACE_HEAD_RE.test(t)) { phrase = true; break; } if (/^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens|sell|sells|offer|offers|generate|generates)$/.test(t)) break; }
