@@ -143,7 +143,7 @@ function modalTailIsPitch(rawTail) {
   // address" and "leads/photos" tokenize exactly like their plain
   // forms for BOTH the exception phrases and the object scan
   // (Terra, round 12).
-  const tail = (rawTail.split(/[.!?;]/)[0] ?? '').replace(/[^a-z0-9]+/g, " ").trim();
+  const tail = (rawTail.split(/[.!?;]/)[0] ?? '').replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
   const words = tail
     .split(/\s+/)
     .filter((w) => w && !/^(?:you|us|a|an|the|our|your|my|more|some|free)$/.test(w));
@@ -189,7 +189,7 @@ function modalTailIsPitch(rawTail) {
     // good (trades are an open set too), while a verb-leads lives
     // in a subordinate phrase after the real object, where it is
     // ignored anyway (Terra, round 19).
-    const coordinated = firstObjectPos >= 0 && /(?:\band\b|\bplus\b|as well as|along with|together with)/.test(tail.slice(firstObjectPos, at));
+    const coordinated = firstObjectPos >= 0 && /(?:\band\b|\bor\b|\bplus\b|as well as|along with|together with)/.test(tail.slice(firstObjectPos, at));
     const isObjectPosition = firstObjectPos < 0 || coordinated;
     // "the pipe that leads to the basement": a strong word right
     // after a relative pronoun is that clause's verb, never a
@@ -252,11 +252,24 @@ function modalTailIsPitch(rawTail) {
         let lastNounStandalone = false;
         let nounSeen = false;
         let andAfterGood = false;
+        let closedBeforePlace = false;
+        let audienceOrGoodAfterPlace = false;
         let isPitchPhrase = false;
         for (let k = i + 1; k <= words.length; k++) {
           const wk = words[k] ?? "";
           if (k === words.length || /^(?:for|to|with|in|of|on|at|that|which|who)$/.test(wk)) {
-            isPitchPhrase = lastNounGood || !nounSeen;
+            if (closedBeforePlace) {
+              // The audience marker sits past the boundary
+              // preposition ("office space for contractors").
+              if (!audienceOrGoodAfterPlace) {
+                for (let j = k + 1; j < words.length; j++) {
+                  if (/^(?:contractors?|business|businesses|companies|owners?|prospects?|firms?)$/.test(words[j] ?? "")) { audienceOrGoodAfterPlace = true; break; }
+                }
+              }
+              isPitchPhrase = audienceOrGoodAfterPlace || lastNounGood;
+            } else {
+              isPitchPhrase = andAfterGood || lastNounGood || !nounSeen;
+            }
             break;
           }
           // Coordination: and/plus, comitative pairs
@@ -270,7 +283,7 @@ function modalTailIsPitch(rawTail) {
           // close: they may all modify one coming place head —
           // "consulting and training room" (Terra, r24-r29).
           let connLen = 0;
-          if (/^(?:and|plus)$/.test(wk)) connLen = 1;
+          if (/^(?:and|or|plus)$/.test(wk)) connLen = 1;
           else if (wk === "as" && (words[k + 1] ?? "") === "well" && (words[k + 2] ?? "") === "as") connLen = 3;
           else if ((wk === "together" || wk === "along") && (words[k + 1] ?? "") === "with") connLen = 2;
           if (connLen > 0) {
@@ -278,8 +291,23 @@ function modalTailIsPitch(rawTail) {
             k += connLen - 1;
             continue;
           }
+          if (closedBeforePlace && (STANDALONE_GOOD_RE.test(wk) || ACTIVITY_GOOD_RE.test(wk) || /^(?:support|sales|marketing|seo|team|experts|specialists|professionals|agency|contractors?|business|businesses|companies|owners?|prospects?|firms?)$/.test(wk))) audienceOrGoodAfterPlace = true;
           if (PLACE_HEAD_RE.test(wk)) {
-            isPitchPhrase = andAfterGood;
+            // A closed standalone phrase before a place head is
+            // not decided yet: with an audience or another good
+            // after the place it stays a pitch ("marketing
+            // services and sales office space for contractors");
+            // bare, it reads as premises ("...and sales office.")
+            // (Terra, rounds 29-30).
+            if (closedBeforePlace) continue;
+            if (andAfterGood) {
+              closedBeforePlace = true;
+              lastNounGood = false;
+              lastNounStandalone = false;
+              nounSeen = true;
+              continue;
+            }
+            isPitchPhrase = false;
             break;
           }
           if (STANDALONE_GOOD_RE.test(wk)) {
