@@ -196,25 +196,32 @@ function modalTailIsPitch(rawTail) {
       // the seller good (Terra, round 16).
       if (/^(?:into|from|through|down|up|in|on|toward|towards|to)$/.test(after1)) {
         const destWords = tail.slice(at + w.length).trim().split(/\s+/).slice(1);
-        let head = "";
+        // Judge by the first decisive noun within three words:
+        // adjectives may precede the place ("finished basement",
+        // "utility room"), and a people noun first means the good
+        // is being delivered, not drained (Terra, round 17).
+        let decisive = "";
+        let seen = 0;
         for (const dw of destWords) {
           if (/^(?:the|a|an|our|my|your|his|her|their|its|this|that)$/.test(dw)) continue;
-          head = dw;
-          break;
+          seen++;
+          if (seen > 3) break;
+          if (/^(?:contractors?|customers?|clients?|businesses|companies|owners?|prospects?|buyers?|homeowners?|residents?|tenants?|people|users?|members?|subscribers?)$/.test(dw)) { decisive = "people"; break; }
+          if (/^(?:basement|attic|crawlspace|roof|kitchen|bathroom|bedroom|yard|backyard|garage|street|floor|ceiling|wall|drain|sewer|house|home|building|room|closet|hallway|upstairs|downstairs|outside|inside|panel|meter|furnace|heater|tank|pump|valve|pipe|duct|vent|gutter|driveway|patio|deck|porch|laundry|pantry|office|showroom|store|shop|warehouse|restaurant|salon|clinic|school|church)$/.test(dw)) { decisive = "place"; break; }
         }
-        roleBlocked = /^(?:basement|attic|crawlspace|roof|kitchen|bathroom|bedroom|yard|backyard|garage|street|floor|ceiling|wall|drain|sewer|house|home|building|room|closet|hallway|upstairs|downstairs|outside|inside|panel|meter|furnace|heater|tank|pump|valve|pipe|duct|vent|gutter|driveway|patio|deck|porch|laundry|pantry|office|showroom|store|shop|warehouse|restaurant|salon|clinic|school|church)$/.test(head);
+        roleBlocked = decisive === "place";
       }
     } else if (w === "sales") {
       // "sales" is the seller good only as a standalone noun
       // ("sales and marketing", "sales for your company", clause
       // end); heading a compound ("the sales showroom") it is the
       // customer's premises whatever the room is called (r16).
-      roleBlocked = !(after1 === "" || /^(?:and|for|of|growth|funnel|pipeline|leads|revenue|profits)$/.test(after1));
+      roleBlocked = !(after1 === "" || /^(?:and|for|of|to|growth|funnel|pipeline|leads|revenue|profits)$/.test(after1));
     } else if (w === "marketing") {
       // "marketing" is the seller good in its pitch compounds
       // (marketing services/campaigns/strategy...); heading any
       // other noun ("the marketing showroom") it is premises.
-      roleBlocked = !(after1 === "" || /^(?:services|service|campaigns|campaign|strategy|solutions|agency|funnel|ads|advertising|seo|leads|growth|support|consulting|management|company|firm|experts|specialists|professionals|team)$/.test(after1));
+      roleBlocked = !(after1 === "" || /^(?:services|service|campaigns|campaign|strategy|solutions|agency|funnel|ads|advertising|seo|leads|growth|support|consulting|management|company|firm|experts|specialists|professionals|team|for|to)$/.test(after1));
     } else if (w === "clients" || w === "client") {
       roleBlocked = /^(?:our|your|their|my)$/.test(before);
     }
@@ -261,7 +268,7 @@ function assessSpamWindow(input) {
     && !strongPhysicalObject.test(message);
   const repairIntent = physicalObject.test(message) && physicalAction.test(message) && !digitalOnlyInstallation;
 
-  const marketingTopic = /\b(?:booking (?:system|platform|software)|online booking|online scheduler|scheduling (?:system|software)|appointment (?:scheduling|automation)|seo|search engine optimization|web design|website (?:audit|redesign)|digital marketing|marketing|social media marketing|social ads|advertising|marketing campaigns?|marketing packages?|lead generation|lead packages?|leads|local search|search visibility|google ranks?|google rankings?|rank higher|higher rankings?|backlinks?|found on google|google business profile|page one (?:of google|rankings?)|online presence|customer acquisition|customer base|more (?:customers|leads|bookings)|qualified leads|book more jobs)\b/;
+  const marketingTopic = /\b(?:booking (?:system|platform|software)|online booking|online scheduler|scheduling (?:system|software)|appointment (?:scheduling|automation)|seo|search engine optimization|web design|website (?:audit|redesign)|digital marketing|marketing|social media marketing|social ads|advertising|marketing campaigns?|marketing packages?|lead generation|lead packages?|leads|local search|search visibility|google ranks?|google rankings?|rank higher|higher rankings?|backlinks?|found on google|google business profile|page one (?:of google|rankings?)|online presence|customer acquisition|customer base|more (?:customers|leads|bookings)|qualified leads|book more jobs|sales (?:to|for|and))\b/;
   const websiteService = /\b(?:build|create|design|redesign|improve|optimize)\s+(?:your\s+)?websites?\b|\bwebsite (?:design|redesign|services?)\b/;
   const directRankingPitch = /\b(?:rank your\b.{0,50}\bon google|get page one rankings?)\b/;
   // Seller voice: a direct seller verb ("we offer", "I help"), or a
@@ -307,7 +314,7 @@ function assessSpamWindow(input) {
   const promotionalUrl = salesUrl.test(message) && !referenceUrl;
   const spacedBookingPitch = compact.includes('nothavingonlinebooking') && /(?:lostjobs|losesjobs|missout|customers)/.test(compact);
   const businessNeedsMarketing = /\byour business (?:needs|could use) (?:a )?(?:better )?(?:website|web design|marketing|seo)\b/.test(message);
-  const compactMarketing = /(?:bookingsystem|onlinebooking|onlinescheduler|appointmentscheduling|appointmentautomation|seo|searchengineoptimization|webdesign|websiteredesign|digitalmarketing|socialmediamarketing|socialads|advertising|marketingcampaign|marketingpackage|leadgeneration|leadpackage|localsearch|searchvisibility|googleranking|googlebusinessprofile|pageoneofgoogle|onlinepresence|customeracquisition|morecustomers|moreleads|qualifiedleads)/;
+  const compactMarketing = /(?:bookingsystem|onlinebooking|onlinescheduler|appointmentscheduling|appointmentautomation|seo|searchengineoptimization|webdesign|websiteredesign|digitalmarketing|socialmediamarketing|socialads|advertising|marketingcampaign|marketingpackage|leadgeneration|leadpackage|localsearch|searchvisibility|googleranking|googlebusinessprofile|pageoneofgoogle|onlinepresence|customeracquisition|morecustomers|moreleads|qualifiedleads|salesto|salesfor|salesand)/;
   const compactSeller = /(?:ican|wecan|icould|wecould|iwouldliketo|wewouldliketo|ouragency|ourcompany)(?:add|build|create|design|redesign|improve|optimize|generate|offer|help|handle|specialize)/;
   const compactSalesCta = /(?:wouldyoubeinterested|areyouinterested|canisend|mayisend|replyfor|sendproposal|sendpricing|sendexamples|senddetails|quickcall|freeaudit|freewebsiteaudit|freereport|complimentaryanalysis|payperlead|growyourbusiness|missouton|lostjobs|losesjobs|costsyoucustomers|convertmorevisitors)/;
   const topicDetected = marketingTopic.test(message) || compactMarketing.test(compact)
