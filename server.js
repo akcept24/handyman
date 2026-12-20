@@ -267,14 +267,33 @@ function modalTailIsPitch(rawTail) {
               // description of the premises instead ("for the
               // contractors who work here") (Terra, round 31).
               if (!audienceOrGoodAfterPlace && (wk === "for" || wk === "to")) {
+                // Resolve the segment head over articles and
+                // adjectives. A place or work/project head is a
+                // purpose ("for the new building", "for the
+                // renovations"), never an audience. A people or
+                // group head is the audience even with a relative
+                // clause ("for plumbers who need more work") —
+                // unless the clause anchors those people to the
+                // premises ("for the contractors who work here").
+                // Any other head counts only bare (Terra, r31-32).
+                let head = "";
                 let relClause = false;
-                let firstNounSeen = false;
+                let locativeClause = false;
                 for (let j = k + 1; j < words.length; j++) {
                   const wj = words[j] ?? "";
-                  if (/^(?:who|that|which)$/.test(wj)) { relClause = true; break; }
-                  if (!firstNounSeen && !/^(?:the|a|an|your|our|my|their|its|this|these|those)$/.test(wj) && !/ly$/.test(wj) && !/(?:ed|ing)$/.test(wj)) firstNounSeen = !PLACE_HEAD_RE.test(wj);
+                  if (/^(?:who|that|which)$/.test(wj)) { relClause = true; continue; }
+                  if (relClause && /^(?:here|there)$/.test(wj)) locativeClause = true;
+                  if (head) continue;
+                  if (/^(?:the|a|an|your|our|my|their|its|this|these|those)$/.test(wj) || /ly$/.test(wj) || /(?:ed|ing)$/.test(wj) || /^(?:very|also|just|really|now|then|all|more|much|many|such|other|another|additional|same|new|local|professional|high|top|best|great|full|complete|custom|digital|online|social|strategic|creative|integrated|dedicated|experienced|certified|licensed|insured|trusted|reliable|affordable|exclusive|premium|qualified|selected|carefully|large|private|small|big|modern|commercial|residential)$/.test(wj)) continue;
+                  head = wj;
                 }
-                if (firstNounSeen && !relClause) audienceOrGoodAfterPlace = true;
+                if (head && !PLACE_HEAD_RE.test(head) && !/^(?:renovations?|remodel|remodeling|construction|projects?|work|jobs?|repairs?|installation|install|renovation)$/.test(head)) {
+                  if (/^(?:contractors?|plumbers?|roofers?|electricians?|business|businesses|company|companies|owners?|prospects?|firms?|clients?|customers?|professionals?|teams?|builders?|realtors?|agents?|brokers?|tradespeople|handymen|mechanics?|dentists?|lawyers?|doctors?|practices?|clinics?)$/.test(head)) {
+                    if (!locativeClause) audienceOrGoodAfterPlace = true;
+                  } else if (!relClause) {
+                    audienceOrGoodAfterPlace = true;
+                  }
+                }
               }
               isPitchPhrase = audienceOrGoodAfterPlace || lastNounGood;
             } else {
