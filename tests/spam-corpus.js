@@ -74,6 +74,9 @@ const obviousSpam = [
 ];
 
 const legitimateLeads = [
+  'I need lawn mowing and found you via online booking. Please reply.',
+  'I found you through online booking. Are you interested in cleaning my gutters?',
+  'I need lawn mowing. We can discuss the online booking system. Please send pricing.',
   'Found on Google, please send pricing for lawn mowing.',
   'Found on Google, please send pricing for pest control.',
   'Found on Google, please send pricing for pool maintenance.',

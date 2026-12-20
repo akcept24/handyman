@@ -110,6 +110,22 @@ function normalizeSpamText(value) {
 }
 
 function assessSpam(input) {
+  const raw = String(input?.message ?? '');
+  if (raw.length <= 2000) return assessSpamWindow(input);
+  // Long text: assess overlapping windows so a pitch cannot hide past
+  // the classifier's 2000-char analysis cap inside a single field
+  // (Terra, round 3). Reasons are unioned; any blocked window blocks.
+  const reasons = new Set();
+  let blocked = false;
+  for (let start = 0; start < raw.length && start <= 15000; start += 1500) {
+    const part = assessSpamWindow({ ...input, message: raw.slice(start, start + 2000) });
+    part.reasons.forEach(r => reasons.add(r));
+    if (part.blocked) blocked = true;
+  }
+  return { blocked, reasons: [...reasons] };
+}
+
+function assessSpamWindow(input) {
   const message = normalizeSpamText(input?.message);
   const compact = message.replace(/[^a-z0-9]+/g, '');
   const digits = clean(input?.phone, 30).replace(/\D/g, '');
@@ -125,7 +141,11 @@ function assessSpam(input) {
   const marketingTopic = /\b(?:booking (?:system|platform|software)|online booking|online scheduler|scheduling (?:system|software)|appointment (?:scheduling|automation)|seo|search engine optimization|web design|website (?:audit|redesign)|digital marketing|marketing|social media marketing|social ads|advertising|marketing campaigns?|marketing packages?|lead generation|lead packages?|leads|local search|search visibility|google ranks?|google rankings?|rank higher|higher rankings?|backlinks?|found on google|google business profile|page one (?:of google|rankings?)|online presence|customer acquisition|customer base|more (?:customers|leads|bookings)|qualified leads|book more jobs)\b/;
   const websiteService = /\b(?:build|create|design|redesign|improve|optimize)\s+(?:your\s+)?websites?\b|\bwebsite (?:design|redesign|services?)\b/;
   const directRankingPitch = /\b(?:rank your\b.{0,50}\bon google|get page one rankings?)\b/;
-  const sellerVoice = /\b(?:i|we|our agency|our company|our team|a specialist|our specialists?)\s+(?:can|could|would like to|want to|offer|provide|sell|build|create|design|redesign|improve|optimize|generate|guarantee|specialize|specializes|help|noticed|handle|add)\b/;
+  // Seller voice: a direct seller verb ("we offer", "I help"), or a
+  // modal ("we can / could / would like to / want to") followed by a
+  // seller ACTION — a bare modal is not a pitch: a customer says "we
+  // can discuss the booking" too (Terra, round 3).
+  const sellerVoice = /\b(?:i|we|our agency|our company|our team|a specialist|our specialists?)\s+(?:(?:offer|provide|sell|build|create|design|redesign|improve|optimize|generate|guarantee|specializes?|help|noticed|handle|add)\b|(?:can|could|would like to|want to)\s+(?:\w+ly\s+)?(?:add|build|create|design|redesign|improve|optimize|generate|guarantee|specialize|help|offer|provide|sell|handle|send|get|rank|boost|manage|grow)\b)/;
   const directSellerOffer = /\b(?:i|we|our agency|our company|our team)\s+(?:sell|provide|offer)\b/;
   const salesCta = /\b(?:would you be interested|are you interested|interested\??|can i send|may i send|contact us|learn more|email me(?: for (?:details|pricing))?|reply(?: for| if)?|send (?:you )?(?:a )?(?:proposal|pricing|examples|details)|book a quick call|quick call|free (?:website )?(?:audit|report)|complimentary (?:audit|analysis)|proposal|pricing|pay per lead|guarantee|let us|get more customers|more customers|grow(?:ing)? your (?:business|customer base)|miss out on|lost jobs|loses jobs|costs you customers|competitors rank|convert more visitors|discuss more customers)\b/;
   const b2bTarget = /\b(?:for (?:your|the) (?:business|company|website|site|handyman|contractor)|for contractors|for handymen|service businesses|home service companies)\b/;
@@ -147,9 +167,31 @@ function assessSpam(input) {
   // buyer-side "send pricing / send details" is deliberately NOT here:
   // a customer asking for a quote uses the same words, and that request
   // alone must never act as the seller signal (Terra rounds 1–2).
-  const offerCta = /\b(?:would you be interested|are you interested|interested\??|can i send|may i send|contact us|learn more|email me(?: for (?:details|pricing))?|reply(?: for| if)?|send (?:you )?(?:a )?(?:proposal|examples)|book a quick call|quick call|free (?:website )?(?:audit|report)|complimentary (?:audit|analysis)|pay per lead|guarantee|let us|get more customers|more customers|grow(?:ing)? your (?:business|customer base)|miss out on|lost jobs|loses jobs|costs you customers|competitors rank|convert more visitors|discuss more customers)\b/;
-  const compactOfferCta = /(?:wouldyoubeinterested|areyouinterested|canisend|mayisend|replyfor|sendproposal|sendexamples|quickcall|freeaudit|freewebsiteaudit|freereport|complimentaryanalysis|payperlead|growyourbusiness|missouton|lostjobs|losesjobs|costsyoucustomers|convertmorevisitors|getmorecustomers|morecustomers)/;
+  const offerCta = /\b(?:can i send|may i send|contact us|learn more|email me(?: for (?:details|pricing))?|reply(?: for| if)|send (?:you )?(?:a )?(?:proposal|examples)|book a quick call|quick call|free (?:website )?(?:audit|report)|complimentary (?:audit|analysis)|pay per lead|guarantee|let us\b(?!\s+know)|get more customers|more customers|grow(?:ing)? your (?:business|customer base)|miss out on|lost jobs|loses jobs|costs you customers|competitors rank|convert more visitors|discuss more customers)\b/;
+  const compactOfferCta = /(?:canisend|mayisend|replyfor|sendproposal|sendexamples|quickcall|freeaudit|freewebsiteaudit|freereport|complimentaryanalysis|payperlead|growyourbusiness|missouton|lostjobs|losesjobs|costsyoucustomers|convertmorevisitors|getmorecustomers|morecustomers)/;
   const offerDetected = offerCta.test(message) || compactOfferCta.test(compact);
+  // Interest phrases ("are you interested") are seller signals ONLY
+  // when the thing offered is not a service need: a customer asks "are
+  // you interested in cleaning my gutters?" too. So an interest phrase
+  // counts when a marketing topic is present AND no physical object or
+  // action follows it within the next 60 chars (Terra, round 3).
+  const interestMatch = message.match(/\b(?:would you be interested|are you interested|interested\??)\b/);
+  let interestDetected = false;
+  if (interestMatch && interestMatch.index !== undefined) {
+    const after = message.slice(
+      interestMatch.index + interestMatch[0].length,
+      interestMatch.index + interestMatch[0].length + 60,
+    );
+    interestDetected = !(physicalObject.test(after) || physicalAction.test(after));
+  }
+  // Compact-space interest gets the same service-need guard,
+  // approximated with compact service vocabulary in the tail.
+  const compactInterestIdx = compact.search(/(?:wouldyoubeinterested|areyouinterested)/);
+  let compactInterestDetected = false;
+  if (compactInterestIdx >= 0 && topicDetected) {
+    const tail = compact.slice(compactInterestIdx, compactInterestIdx + 60);
+    compactInterestDetected = !/(?:clean|repair|fix|install|mount|paint|leak|drain|pipe|sink|toilet|door|wall|fence|gate|shelf|cabinet|furniture|gutter|roof|floor|tile|drywall|washer|dryer|fridge|oven|plumb|electric|mow|tree|pool|garage|ceiling|window|curtain|lock|fan|light)/.test(tail);
+  }
   const standaloneSalesClause = message.split(/[.!?;\n]+/).some(clause => {
     const clauseCompact = clause.replace(/[^a-z0-9]+/g, '');
     const clauseTopic = marketingTopic.test(clause) || compactMarketing.test(clauseCompact);
@@ -208,6 +250,8 @@ function assessSpam(input) {
   // patterns (Terra, round 2, 2026-12-20).
   const strongSignal = sellerDetected
     || offerDetected
+    || (interestDetected && topicDetected)
+    || compactInterestDetected
     || (promotionalUrl && topicDetected)
     || (promotionalArtifact && topicDetected)
     || shortPitch;
@@ -973,7 +1017,11 @@ function createApp(options = {}) {
       // name field must not slip past an empty message, and a long
       // message must not push it out of the analysis window (Terra,
       // 2026-12-20, from the Beckloop booking port review).
-      const spamAssessments = [assessSpam(input), assessSpam({ ...input, message: input.name })];
+      const spamAssessments = [
+        assessSpam(input),
+        assessSpam({ ...input, message: input.name }),
+        assessSpam({ ...input, message: [input.name, input.message].filter(Boolean).join('\n') }),
+      ];
       const spamAssessment = spamAssessments.find(a => a.blocked) || spamAssessments[0];
       const result = validateLead(input);
       if (!result.valid) {
