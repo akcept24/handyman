@@ -138,39 +138,69 @@ function modalTailIsPitch(rawTail) {
   // Only the modal's OWN clause counts: an exception phrase in the
   // NEXT sentence ("...leads for contractors. Customer address is
   // required.") must not suppress this modal (Terra, round 10).
-  const tail = (rawTail.split(/[.!?;]/)[0] ?? '').replace(/[^a-z0-9]+/g, ' ').trim();
-  // Words are punctuation-stripped ("photos," is photos) and scanned
-  // for the first object family — pitch or customer — among the
-  // first content words; adjectives are stepped over, never listed
-  // (Terra, rounds 10–11).
+  // The clause is fully normalized — every run of punctuation
+  // becomes one space — so "report, of the damage", "the customer,
+  // address" and "leads/photos" tokenize exactly like their plain
+  // forms for BOTH the exception phrases and the object scan
+  // (Terra, round 12).
+  const tail = (rawTail.split(/[.!?;]/)[0] ?? '').replace(/[^a-z0-9]+/g, " ").trim();
   const words = tail
-    .trim()
     .split(/\s+/)
-        .filter(w => w && !/^(?:you|us|a|an|the|our|your|my|more|some|free)$/.test(w));
-  let firstPitchIdx = -1;
-  let firstFamily = null;
+    .filter((w) => w && !/^(?:you|us|a|an|the|our|your|my|more|some|free)$/.test(w));
+  // Two pitch tiers (Terra, round 14). STRONG objects (leads,
+  // marketing, clients...) are unambiguous seller goods: one
+  // anywhere in the clause makes it a pitch, even behind a customer
+  // object ("provide photos and qualified leads"). WEAK objects
+  // (report, proposal, examples...) are dual-use: they count only
+  // as the clause's FIRST object and yield to the customer
+  // exceptions ("send photos, and a report" stays a customer).
+  // "customer" is a pitch word only when it is not the head of the
+  // "customer address/property/..." exception phrase.
+  const strongRe = /^(?:leads?|clients?|bookings?|sales|marketing|seo)$/;
+  const weakRe = /^(?:proposals?|portfolio|brochure|flyer|audit|examples?|report)$/;
+  const customerRe = /^(?:photos?|pictures?|videos?|access|keys?|entry|entrance|parking|address|details|information)$/;
+  const exceptionNounRe = /^(?:address|property|home|house|location)$/;
+  let firstWeakIdx = -1;
+  let firstObjectIsCustomer = false;
+  let seenObject = false;
   let cursor = 0;
-  for (const w of words) {
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i] ?? "";
     const at = tail.indexOf(w, cursor);
     if (at >= 0) cursor = at + w.length;
-    if (/^(?:leads?|customers?|clients?|bookings?|sales|marketing|seo|proposals?|portfolio|brochure|flyer|audit|examples?|report)$/.test(w)) {
-      firstFamily = "pitch";
-      firstPitchIdx = at;
-      break;
+    const isCustomerWord = w === "customer" || w === "customers";
+    const headsException = isCustomerWord && exceptionNounRe.test(words[i + 1] ?? "");
+    // "details of my booking" is the customer's own appointment —
+    // "bookings" is a seller good only when it does not hang on an
+    // "of" ("a list of bookings" is the same customer possessive
+    // family in practice).
+    const isStrong = strongRe.test(w) && !(/^(?:bookings?)$/.test(w) && (words[i - 1] ?? "") === "of");
+    if ((isStrong || isCustomerWord) && !headsException) {
+      if (isStrong) return true;
+      if (!seenObject) {
+        firstWeakIdx = at;
+        seenObject = true;
+      }
+      continue;
     }
-    if (/^(?:photos?|pictures?|videos?|access|keys?|entry|entrance|parking|address|details|information)$/.test(w)) {
-      firstFamily = "customer";
-      break;
+    if (!seenObject) {
+      if (weakRe.test(w)) {
+        firstWeakIdx = at;
+        seenObject = true;
+      } else if (customerRe.test(w)) {
+        firstObjectIsCustomer = true;
+        seenObject = true;
+      }
     }
   }
-  if (firstFamily !== "pitch") return false;
+  if (firstWeakIdx < 0 || firstObjectIsCustomer) return false;
   // A customer exception rescues the modal only when the exception
   // phrase starts at or before the pitch object ("report of the
-  // damage", "your proposal back", "customer address"); an exception
-  // trailing a real pitch object ("leads ..., with customer
-  // address") does not suppress it (Terra, round 11).
-  const exc = tail.match(/\byour proposal back\b|\bcustomer (?:address|property|home|house|location)\b|\breport of the (?:damage|problem|issue|work|leak)\b|\bexamples? of (?:the|my)\b/);
-  if (exc && exc.index !== undefined && exc.index <= firstPitchIdx) return false;
+  // water damage", "your proposal back", "customer address"); an
+  // exception trailing a real pitch object ("leads ..., with
+  // customer address") does not suppress it (Terra, rounds 11–14).
+  const exc = tail.match(/\byour proposal back\b|\bcustomer (?:address|property|home|house|location)\b|\breport of the (?:[a-z]+ )?(?:damage|problem|issue|work|leak)\b|\bexamples? of (?:the|my)\b/);
+  if (exc && exc.index !== undefined && exc.index <= firstWeakIdx) return false;
   return true;
 }
 
@@ -260,7 +290,7 @@ function assessSpamWindow(input) {
   if (canSendMatch && canSendMatch.index !== undefined) {
     const after = message
       .slice(canSendMatch.index, canSendMatch.index + 60)
-      .replace(/\breport[\s,]+of[\s,]+the[\s,]+(?:damage|problem|issue|work|leak)\b/g, '');
+      .replace(/\breport[\s,]+of[\s,]+the[\s,]+(?:[a-z]+[\s,]+)?(?:damage|problem|issue|work|leak)\b/g, '');
     canSendOffer = (/\b(?:proposal|report|audit|portfolio|brochure|flyer|marketing|seo|lead)/.test(after)
         || /\bexamples?\s+of\s+our\b/.test(after) || /\bour\s+examples?\b/.test(after))
       && !/\b(?:photos?|pictures?|videos?|access|keys?|address|information|details of)/.test(after);
@@ -270,7 +300,7 @@ function assessSpamWindow(input) {
   if (compactCanSendIdx >= 0) {
     const tail = compact
       .slice(compactCanSendIdx, compactCanSendIdx + 60)
-      .replace(/reportofthe(?:damage|problem|issue|work|leak)/g, '');
+      .replace(/reportofthe(?:[a-z]+)?(?:damage|problem|issue|work|leak)/g, '');
     compactCanSendOffer = (/(?:proposal|report|audit|portfolio|brochure|flyer|marketing|seo|lead|examplesofour|ourexamples)/.test(tail))
       && !/(?:photos|pictures|videos|access|keys|address|information)/.test(tail);
   }
