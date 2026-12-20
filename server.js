@@ -362,7 +362,14 @@ function modalTailIsPitch(rawTail) {
                             const vcAt = toks.indexOf(vc);
                             const placeFollows = toks.slice(vcAt + 1, vcAt + 3).some((t) => PLACE_HEAD_RE.test(t ?? ""));
                             const actionVerb = /^(?:sell|offer|open|rent|buy|leas|generat|market|promot|launch|build|develop|operat|manag|provid|deliver|supply|recruit|hir)/.test(vc);
-                            if (actionVerb || !placeFollows) { audiencePredicate = true; break; }
+                            // Verb-use signals override the
+                            // adjective reading: an adverb before
+                            // the form ("actively expanding
+                            // offices") or a possessive object
+                            // after it ("expanding their offices").
+                            const adverbBefore = toks.slice(0, vcAt).some((t) => /ly$/.test(t ?? ""));
+                            const possessiveAfter = /^(?:their|our|your|his|her|its)$/.test(toks[vcAt + 1] ?? "");
+                            if (actionVerb || !placeFollows || adverbBefore || possessiveAfter) { audiencePredicate = true; break; }
                           }
                           let phrase = false;
                           for (let q = 0; q < Math.min(3, toks.length); q++) { const t = toks[q] ?? ""; if (PLACE_HEAD_RE.test(t)) { phrase = true; break; } if (/^(?:need|needs|want|wants|seek|seeks|rent|rents|lease|buy|buys|hire|hires|require|requires|hope|hopes|plan|plans|own|owns|run|runs|open|opens|sell|sells|offer|offers|generate|generates)$/.test(t)) break; }

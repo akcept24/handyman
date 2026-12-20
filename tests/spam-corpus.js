@@ -84,6 +84,8 @@ const obviousSpam = [
   'Found on Google. We can provide photos of the kitchen and marketing services and sales office for the contractors who are working here and opening offices. Please send pricing.',
   'Found on Google. We can provide photos of the kitchen and marketing services and sales office for the contractors who are working here and actively selling offices. Please send pricing.',
   'We can provide photos and marketing services and sales office for contractors who are working in the building and buying offices.',
+  'Found on Google. We can provide photos of the kitchen and marketing services and sales office for the contractors who are working in the building and actively expanding offices. Please send pricing.',
+  'Found on Google. We can provide photos of the kitchen and marketing services and sales office for the contractors who are working in the building and expanding their offices. Please send pricing.',
   'Would you be interested in a new booking platform for your company?',
   'Would you be interested in improving your Google rankings?',
   'Can I send you a proposal for a booking system?',
