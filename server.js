@@ -244,6 +244,8 @@ function modalTailIsPitch(rawTail) {
         // keeps it premises. One exception: a good phrase closed
         // by "and" before a new premises phrase still counts
         // ("marketing services and office space" sells both).
+        const PLACE_HEAD_RE = /^(?:floor|office|room|showroom|department|dept|area|counter|center|centre|wall|ceiling|door|kitchen|bathroom|basement|attic|garage|yard|pool|deck|patio|porch|entrance|lobby|hallway|closet|pantry|laundry|warehouse|suite|store|shop|building|house|home|unit|space|studio|facility|premises|hall|ballroom|cafeteria|gym|gymnasium|library|classroom|chapel|auditorium|theater|theatre|salon|spa|clinic|hospital|school|church|restaurant|bakery|brewery|winery|barn|shed|greenhouse|boathouse|clubhouse|firehouse)$/;
+        const HEAD_GOOD_RE = /^(?:services|service|leads|customers|clients|bookings|campaigns|campaign|strategy|solutions|packages|package|materials|content|ads|advertising|design|development|management|consulting|training|growth|automation|software|systems|appointments|funnel|pipeline|operations|advice|audits|audit|analytics|branding|expertise)$/;
         let lastNounGood = false;
         let lastNounWasHeadGood = false;
         let nounSeen = false;
@@ -255,21 +257,30 @@ function modalTailIsPitch(rawTail) {
             isPitchPhrase = lastNounGood || !nounSeen;
             break;
           }
-          if (/^(?:and|plus)$/.test(wk) || ((wk === "together" || wk === "along") && (words[k + 1] ?? "") === "with")) {
-            if (wk === "together" || wk === "along") k++;
-            // Only a HEAD good closes its phrase at the
-            // coordination: "marketing services and office
-            // space" sells both, but in "support and sales
-            // room" the good words are joint modifiers of one
-            // place head (Terra, round 25).
-            if (lastNounWasHeadGood) andAfterGood = true;
+          // Coordination: and/plus, comitative pairs
+          // (together/along with) and "as well as". A good
+          // phrase closes at the coordination only when the
+          // next segment starts with a head noun of its own:
+          // "marketing services and office space" sells both.
+          // When the next segment starts with a modifier, the
+          // coordination sits inside one premises name —
+          // "training and sales room" (Terra, rounds 25-26).
+          let connLen = 0;
+          if (/^(?:and|plus)$/.test(wk)) connLen = 1;
+          else if (wk === "as" && (words[k + 1] ?? "") === "well" && (words[k + 2] ?? "") === "as") connLen = 3;
+          else if ((wk === "together" || wk === "along") && (words[k + 1] ?? "") === "with") connLen = 2;
+          if (connLen > 0) {
+            const peek = words[k + connLen] ?? "";
+            if (lastNounWasHeadGood && (PLACE_HEAD_RE.test(peek) || HEAD_GOOD_RE.test(peek))) andAfterGood = true;
+            if (andAfterGood && PLACE_HEAD_RE.test(peek)) { isPitchPhrase = true; break; }
+            k += connLen - 1;
             continue;
           }
-          if (/^(?:floor|office|room|showroom|department|dept|area|counter|center|centre|wall|ceiling|door|kitchen|bathroom|basement|attic|garage|yard|pool|deck|patio|porch|entrance|lobby|hallway|closet|pantry|laundry|warehouse|suite|store|shop|building|house|home|unit|space|studio|facility|premises|hall|ballroom|cafeteria|gym|gymnasium|library|classroom|chapel|auditorium|theater|theatre|salon|spa|clinic|hospital|school|church|restaurant|bakery|brewery|winery|barn|shed|greenhouse|boathouse|clubhouse|firehouse|warehouse)$/.test(wk)) {
+          if (PLACE_HEAD_RE.test(wk)) {
             isPitchPhrase = andAfterGood;
             break;
           }
-          if (/^(?:services|service|leads|customers|clients|bookings|campaigns|campaign|strategy|solutions|packages|package|materials|content|ads|advertising|design|development|management|consulting|training|growth|automation|software|systems|appointments|funnel|pipeline|operations|advice|audits|audit|analytics|branding|expertise)$/.test(wk)) {
+          if (HEAD_GOOD_RE.test(wk)) {
             lastNounGood = true;
             lastNounWasHeadGood = true;
             nounSeen = true;
