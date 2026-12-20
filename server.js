@@ -142,7 +142,7 @@ function modalTailIsPitch(tail) {
   const words = tail
     .trim()
     .split(/\s+/)
-    .filter(w => !/^(?:you|us|a|an|the|our|your|my|more|some|free)$/.test(w));
+    .filter(w => !/^(?:you|us|a|an|the|our|your|my|more|some|free|additional|qualified|exclusive|targeted|fresh|local|new|real|genuine|hot|premium|guaranteed|verified)$/.test(w));
   const first = words[0] ?? '';
   return /^(?:leads?|customers?|clients?|bookings?|sales|marketing|seo|proposals?|portfolio|brochure|flyer|audit|examples?|report)$/.test(first);
 }
@@ -169,7 +169,6 @@ function assessSpamWindow(input) {
   // can discuss the booking" too (Terra, round 3).
   const sellerVoice = /\b(?:i|we|our agency|our company|our team|a specialist|our specialists?)\s+(?:(?:offer|provide|sell|build|create|design|redesign|improve|optimize|generate|guarantee|specializes?|help|noticed|handle|add)\b|(?:can|could|would like to|want to)\s+(?:\w+ly\s+)?(?:add|build|create|design|redesign|improve|optimize|generate|guarantee|specialize|help|offer|provide|sell|handle|send|get|rank|boost|manage|grow)\b)/;
   const sellerDirect = /\b(?:i|we|our agency|our company|our team|a specialist|our specialists?)\s+(?:offer|provide|sell|build|create|design|redesign|improve|optimize|generate|guarantee|specializes?|help|noticed|handle|add)\b/;
-  const sellerModalMatch = message.match(/\b(?:i|we|our agency|our company|our team|a specialist|our specialists?)\s+(?:can|could|would like to|want to)\s+(?:\w+ly\s+)?(add|build|create|design|redesign|improve|optimize|generate|guarantee|specialize|help|offer|provide|sell|handle|send|get|rank|boost|manage|grow)\b/);
   // "We can provide access / keys / entry to the property" is a
   // customer arranging the visit, not a seller offering a service: a
   // modal whose only seller verb is "provide" with a visit-logistics
@@ -178,15 +177,24 @@ function assessSpamWindow(input) {
   // the lawn" is a customer arranging the visit, not a seller: a modal
   // whose only seller verb is send/provide counts as seller voice
   // only when its object is a pitch object (modalTailIsPitch).
-  let sellerVoiceSuppressed = false;
-  if (sellerModalMatch && sellerModalMatch.index !== undefined && !sellerDirect.test(message)) {
-    const verb = sellerModalMatch[1];
-    if (verb === 'provide' || verb === 'send') {
-      const tail = message.slice(
-        sellerModalMatch.index + sellerModalMatch[0].length,
-        sellerModalMatch.index + sellerModalMatch[0].length + 50,
-      );
-      sellerVoiceSuppressed = !modalTailIsPitch(tail);
+  // EVERY modal match is evaluated (Terra, round 9): a customer modal
+  // early in the text ("we can send photos") must not suppress a real
+  // pitch modal later ("we can provide marketing services"). A modal
+  // counts as seller voice when its verb is a seller action, or when
+  // it is send/provide with a pitch object (modalTailIsPitch).
+  const sellerModalRe = /\b(?:i|we|our agency|our company|our team|a specialist|our specialists?)\s+(?:can|could|would like to|want to)\s+(?:\w+ly\s+)?(add|build|create|design|redesign|improve|optimize|generate|guarantee|specialize|help|offer|provide|sell|handle|send|get|rank|boost|manage|grow)\b/g;
+  let anySellerModal = false;
+  for (const m of message.matchAll(sellerModalRe)) {
+    const verb = m[1];
+    if (verb === 'send' || verb === 'provide') {
+      const tail = message.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 50);
+      if (modalTailIsPitch(tail)) {
+        anySellerModal = true;
+        break;
+      }
+    } else {
+      anySellerModal = true;
+      break;
     }
   }
   const directSellerOffer = /\b(?:i|we|our agency|our company|our team)\s+(?:sell|provide|offer)\b/;
@@ -203,7 +211,7 @@ function assessSpamWindow(input) {
   const compactSalesCta = /(?:wouldyoubeinterested|areyouinterested|canisend|mayisend|replyfor|sendproposal|sendpricing|sendexamples|senddetails|quickcall|freeaudit|freewebsiteaudit|freereport|complimentaryanalysis|payperlead|growyourbusiness|missouton|lostjobs|losesjobs|costsyoucustomers|convertmorevisitors)/;
   const topicDetected = marketingTopic.test(message) || compactMarketing.test(compact)
     || websiteService.test(message) || directRankingPitch.test(message);
-  const sellerDetected = (sellerVoice.test(message) && !sellerVoiceSuppressed) || compactSeller.test(compact);
+  const sellerDetected = sellerDirect.test(message) || anySellerModal || compactSeller.test(compact);
   const ctaDetected = salesCta.test(message) || compactSalesCta.test(compact);
   // Offer-side CTAs: phrases where the SENDER offers something to the
   // business (a proposal, a free audit, a call, more customers). The
