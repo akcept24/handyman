@@ -72,6 +72,10 @@ const obviousSpam = [
 ];
 
 const legitimateLeads = [
+  'Found on Google, please send pricing for deep cleaning.',
+  'Found on Google, need washing machine repair, please send pricing.',
+  'Found on Google, please send pricing for leaking pipes.',
+  'Please do not add your business to any directory. I need my faucet fixed.',
   'I found you in a local directory and my kitchen cabinet door fell off. Can you repair it?',
   'Please add my name to your schedule — the fence gate needs repair this week.',
   'The bedroom door sticks and needs repair. Can you provide an estimate?',

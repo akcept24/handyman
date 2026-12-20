@@ -115,9 +115,9 @@ function assessSpam(input) {
   const digits = clean(input?.phone, 30).replace(/\D/g, '');
   const reasons = [];
 
-  const physicalObject = /\b(?:door|gate|fence|shel(?:f|ves|ving)|cabinet|wall|ceiling|drywall|furniture|desk|table|chair|bed|fan|garbage disposal|disposal|tv|monitor|tablet|display|kiosk|bracket|faucet|sink|toilet|trim|baseboard|window|curtain|rod|sign|fixture|light|lock|hinge|closer|outlet cover|room|office|studio|garage|home|apartment|damage)\b/;
-  const strongPhysicalObject = /\b(?:door|gate|fence|shel(?:f|ves|ving)|cabinet|wall|ceiling|drywall|furniture|desk|table|chair|bed|fan|garbage disposal|disposal|tv|monitor|tablet|display|kiosk|bracket|faucet|sink|toilet|trim|baseboard|window|curtain|rod|sign|fixture|light|lock|hinge|closer|outlet cover|damage)\b/;
-  const physicalAction = /\b(?:repair(?:s|ed|ing)?|fix(?:es|ed|ing)?|install(?:ation|ations|ed|ing)?|mount(?:ed|ing)?|assembl(?:y|ies|e|ed|ing)|paint(?:ed|ing)?|patch(?:ed|ing)?|anchor(?:ed|ing)?|replac(?:ement|ements|e|ed|ing)|hang|hung|adjust(?:ed|ing)?|remount(?:ed|ing)?|build|built|add|adding|set up)\b/;
+  const physicalObject = /\b(?:door|gate|fence|shel(?:f|ves|ving)|cabinet|wall|ceiling|drywall|furniture|desk|table|chair|bed|fan|garbage disposal|disposal|tv|monitor|tablet|display|kiosk|bracket|faucet|sink|toilet|trim|baseboard|window|curtain|rod|sign|fixture|light|lock|hinge|closer|outlet cover|room|office|studio|garage|home|apartment|damage|washing machine|dryer|dishwasher|refrigerator|fridge|oven|stove|water heater|air conditioner|furnace|pipes?|drain|leak|cleaning)\b/;
+  const strongPhysicalObject = /\b(?:door|gate|fence|shel(?:f|ves|ving)|cabinet|wall|ceiling|drywall|furniture|desk|table|chair|bed|fan|garbage disposal|disposal|tv|monitor|tablet|display|kiosk|bracket|faucet|sink|toilet|trim|baseboard|window|curtain|rod|sign|fixture|light|lock|hinge|closer|outlet cover|damage|washing machine|dryer|dishwasher|refrigerator|fridge|oven|stove|water heater|air conditioner|furnace|pipes?|drain|leak|cleaning)\b/;
+  const physicalAction = /\b(?:repair(?:s|ed|ing)?|fix(?:es|ed|ing)?|install(?:ation|ations|ed|ing)?|mount(?:ed|ing)?|assembl(?:y|ies|e|ed|ing)|paint(?:ed|ing)?|patch(?:ed|ing)?|anchor(?:ed|ing)?|replac(?:ement|ements|e|ed|ing)|hang|hung|adjust(?:ed|ing)?|remount(?:ed|ing)?|build|built|add|adding|set up|clean(?:s|ed|ing)?|leak(?:s|ed|ing)?)\b/;
   const digitalOnlyInstallation = /\b(?:build|create|design|redesign|improve|optimize)\s+(?:your\s+)?websites?\b|\b(?:install|add)\b.{0,40}\b(?:software|booking system|online booking)\b/.test(message)
     && !strongPhysicalObject.test(message);
   const repairIntent = physicalObject.test(message) && physicalAction.test(message) && !digitalOnlyInstallation;
@@ -158,7 +158,17 @@ function assessSpam(input) {
   // form). The explicit phrases are unambiguous — a customer never asks to
   // add/list the business itself — so they score on their own; the softer
   // catalogue mentions need a seller voice or a sales CTA alongside.
-  const listingPitchExplicit = /\b(?:add|list) your (?:business|company)\b|\bclaim your (?:free )?(?:business )?listing\b|\bfree (?:business )?listing\b/.test(message);
+  // A negated listing phrase is a customer talking ABOUT directories,
+  // not a pitch ("please do not add your business to any directory — I
+  // need my faucet fixed"), so an explicit phrase immediately preceded
+  // by a negation does not decide on its own (Terra finding, 2026-12-20,
+  // first caught on the Beckloop booking port of this classifier).
+  const listingMatch = message.match(/\b(?:add|list) your (?:business|company)\b|\bclaim your (?:free )?(?:business )?listing\b|\bfree (?:business )?listing\b/);
+  let listingPitchExplicit = false;
+  if (listingMatch && listingMatch.index !== undefined) {
+    const before = message.slice(Math.max(0, listingMatch.index - 30), listingMatch.index);
+    listingPitchExplicit = !/\b(?:do not|don't|never|not)\s+(?:\w+\s+){0,2}$/.test(before);
+  }
   const listingPitchSoft = /\bwe run\b.{0,80}\b(?:catalogue|catalog|directory|guide|portal)\b/.test(message)
     || /\bour\s+(?:travel\s+)?(?:catalogue|catalog|directory|guide|portal)\b/.test(message)
     || /\bno commission\b/.test(message);
