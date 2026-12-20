@@ -237,22 +237,42 @@ function modalTailIsPitch(rawTail) {
         // place names are open, good heads are the closed set —
         // while "photos and marketing services" is a pitch
         // (Terra, rounds 19–20).
+        // Phrase-head resolution (Terra, rounds 19–24): the LAST
+        // noun before the phrase boundary is the head. A good head
+        // (services, advice, expertise...) makes the pitch; any
+        // other head — place or unknown ("conference hall") —
+        // keeps it premises. One exception: a good phrase closed
+        // by "and" before a new premises phrase still counts
+        // ("marketing services and office space" sells both).
+        let lastNounGood = false;
+        let nounSeen = false;
+        let andAfterGood = false;
         let isPitchPhrase = false;
         for (let k = i + 1; k <= words.length; k++) {
           const wk = words[k] ?? "";
-          if (k === words.length || /^(?:for|to|with|in|of|on|at)$/.test(wk)) {
-            isPitchPhrase = true;
+          if (k === words.length || /^(?:for|to|with|in|of|on|at|that|which|who)$/.test(wk)) {
+            isPitchPhrase = lastNounGood || !nounSeen;
             break;
           }
-          if (/^(?:floor|office|room|showroom|department|dept|area|counter|center|centre|wall|ceiling|door|kitchen|bathroom|basement|attic|garage|yard|pool|deck|patio|porch|entrance|lobby|hallway|closet|pantry|laundry|warehouse|suite|store|shop|building|house|home|unit|space|studio|facility|premises)$/.test(wk)) {
-            isPitchPhrase = false;
+          if (/^(?:and|plus)$/.test(wk)) {
+            if (lastNounGood) andAfterGood = true;
+            continue;
+          }
+          if (/^(?:floor|office|room|showroom|department|dept|area|counter|center|centre|wall|ceiling|door|kitchen|bathroom|basement|attic|garage|yard|pool|deck|patio|porch|entrance|lobby|hallway|closet|pantry|laundry|warehouse|suite|store|shop|building|house|home|unit|space|studio|facility|premises|hall|ballroom|cafeteria|gym|gymnasium|library|classroom|chapel|auditorium|theater|theatre|salon|spa|clinic|hospital|school|church|restaurant|bakery|brewery|winery|barn|shed|greenhouse|boathouse|clubhouse|firehouse|warehouse)$/.test(wk)) {
+            isPitchPhrase = andAfterGood;
             break;
           }
-          // Everything else — good heads, modifiers, unknowns and
-          // inner coordination ("sales and marketing room") — is
-          // stepped over: the walk ends at a preposition boundary
-          // or at the clause end, and only a place noun met on
-          // the way keeps the phrase premises (Terra, r22–r23).
+          if (/^(?:services|service|support|leads|customers|clients|bookings|sales|marketing|seo|campaigns|campaign|strategy|solutions|packages|package|materials|content|ads|advertising|design|development|management|consulting|training|growth|automation|software|systems|appointments|funnel|pipeline|team|experts|expertise|specialists|professionals|agency|operations|advice|audits|audit|analytics|branding)$/.test(wk)) {
+            lastNounGood = true;
+            nounSeen = true;
+            continue;
+          }
+          if (/ly$/.test(wk) || /^(?:very|also|just|really|now|then|here|there|all|more|much|many|such|other|another|same|new|local|professional|high|top|best|great|full|complete|custom|digital|online|social|strategic|creative|integrated|dedicated|experienced|certified|licensed|insured|trusted|reliable|affordable|exclusive|premium|qualified|selected|carefully|will|would|can|could|should|may|might|is|are|was|were|be|been|has|have|had|do|does|did)$/.test(wk)) continue;
+          // Any other word is a noun-ish head candidate: it
+          // becomes the current head until a later noun replaces
+          // it ("support conference room" — room decides).
+          lastNounGood = false;
+          nounSeen = true;
         }
         if (isPitchPhrase) return true;
       }
