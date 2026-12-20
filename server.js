@@ -166,7 +166,7 @@ function assessSpamWindow(input) {
         sellerModalMatch.index + sellerModalMatch[0].length + 50,
       );
       const logistics = /\b(?:photos?|pictures?|videos?|access|keys?|entry|entrance|parking|address|information|details)\b/.test(tail);
-      const pitchObject = /\b(?:proposal|report|audit|examples?|portfolio|marketing|seo|leads?|customers?|bookings?)\b/.test(tail);
+      const pitchObject = /\b(?:proposal|report|audit|portfolio|marketing|seo|leads?|customers?)\b/.test(tail);
       sellerVoiceSuppressed = logistics && !pitchObject;
     }
   }
