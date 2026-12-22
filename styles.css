@@ -82,6 +82,10 @@ h2 { font-size: clamp(2rem, 4vw, 3.25rem); }
 .hero-lead { max-width: 650px; margin: 24px 0 30px; color: #d7dde7; font-size: clamp(1.05rem, 2vw, 1.25rem); }
 .license-notice { max-width: 650px; display: grid; gap: 3px; margin: -10px 0 28px; padding: 12px 14px; color: #f5f7fa; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); border-left: 4px solid var(--yellow); border-radius: 9px; font-size: .76rem; line-height: 1.45; }
 .license-notice strong { color: var(--yellow); font-size: .85rem; }
+/* Holiday notice — seasonal 2026-2027 closure banner. REMOVE after Jan 2, 2027, together with the .holiday-notice blocks in index.html, computer-help.html, wifi-mesh.html, remote-it-support.html and the holiday note in thank-you.html (search: HOLIDAY NOTICE 2026-2027). */
+.holiday-notice-wrap { position: relative; z-index: 2; }
+.holiday-notice { display: flex; gap: 8px; align-items: baseline; margin: 0 0 26px; padding: 12px 14px; color: #f5f7fa; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); border-left: 4px solid var(--yellow); border-radius: 9px; font-size: .84rem; line-height: 1.5; }
+.holiday-notice strong { color: var(--yellow); white-space: nowrap; }
 .hero-actions { display: flex; gap: 13px; flex-wrap: wrap; margin-bottom: 38px; }
 .value-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; list-style: none; }
 .value-list li { display: flex; gap: 10px; align-items: flex-start; }
