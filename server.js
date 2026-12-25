@@ -37,6 +37,7 @@ const STATIC_FILES = new Map([
   ['/privacy.html', 'privacy.html'],
   ['/terms.html', 'terms.html'],
   ['/thank-you.html', 'thank-you.html'],
+  ['/404.html', '404.html'],
   ['/computer-help.html', 'computer-help.html'],
   ['/office-moving.html', 'office-moving.html'],
   ['/office-it-support.html', 'office-it-support.html'],
@@ -1270,6 +1271,22 @@ function serveStatic(req, res, urlPath) {
   return true;
 }
 
+let notFoundPage = null;
+function serveNotFound(req, res) {
+  try {
+    if (!notFoundPage) notFoundPage = fs.readFileSync(path.join(ROOT, '404.html'));
+  } catch {
+    sendJson(res, 404, { success: false, message: 'Not found.' });
+    return;
+  }
+  res.writeHead(404, {
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'no-cache',
+    'content-length': notFoundPage.length,
+  });
+  res.end(req.method === 'HEAD' ? undefined : notFoundPage);
+}
+
 function createApp(options = {}) {
   const telegramToken = options.telegramToken ?? process.env.TELEGRAM_BOT_TOKEN;
   const chatId = options.chatId ?? process.env.TELEGRAM_CHAT_ID;
@@ -1349,7 +1366,21 @@ function createApp(options = {}) {
         res.end();
         return;
       }
-      sendJson(res, 404, { success: false, message: 'Not found.' });
+      // Same for the trailing-slash variant (…/computer-help/): strip the
+      // slash and redirect to the real .html page instead of a bare 404.
+      if (url.pathname.length > 1 && url.pathname.endsWith('/')) {
+        const trimmed = url.pathname.slice(0, -1);
+        if (!path.extname(trimmed) && STATIC_FILES.has(`${trimmed}.html`)) {
+          res.writeHead(301, { location: `${trimmed}.html${url.search}` });
+          res.end();
+          return;
+        }
+      }
+      if (url.pathname.startsWith('/api/')) {
+        sendJson(res, 404, { success: false, message: 'Not found.' });
+        return;
+      }
+      serveNotFound(req, res);
       return;
     }
 
