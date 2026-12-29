@@ -86,6 +86,9 @@ h2 { font-size: clamp(2rem, 4vw, 3.25rem); }
 .holiday-notice-wrap { position: relative; z-index: 2; }
 .holiday-notice { display: flex; gap: 8px; align-items: baseline; margin: 0 0 26px; padding: 12px 14px; color: #f5f7fa; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); border-left: 4px solid var(--yellow); border-radius: 9px; font-size: .84rem; line-height: 1.5; }
 .holiday-notice strong { color: var(--yellow); white-space: nowrap; }
+/* Rain notice — storm-prep banner for the Dec 29, 2026 – Jan 1, 2027 rain. REMOVE after Jan 2, 2027, together with the holiday notice (search: RAIN NOTICE Dec 2026). */
+.rain-notice { display: flex; gap: 8px; align-items: baseline; margin: 0 0 26px; padding: 12px 14px; color: #f5f7fa; background: rgba(125,184,255,.12); border: 1px solid rgba(125,184,255,.35); border-left: 4px solid #7db8ff; border-radius: 9px; font-size: .84rem; line-height: 1.5; }
+.rain-notice strong { color: #7db8ff; white-space: nowrap; }
 .hero-actions { display: flex; gap: 13px; flex-wrap: wrap; margin-bottom: 38px; }
 .value-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; list-style: none; }
 .value-list li { display: flex; gap: 10px; align-items: flex-start; }
