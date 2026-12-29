@@ -134,7 +134,7 @@ h2 { font-size: clamp(2rem, 4vw, 3.25rem); }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.12); outline: 0; }
 .field .invalid, .field input[aria-invalid="true"], .field select[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: var(--danger); }
 .quick-submit { min-height: 48px; white-space: nowrap; }
-.form-status { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: .9rem; font-weight: 600; }
+.form-status { display: none; margin: 12px 0; padding: 10px 12px; border-radius: 8px; font-size: .9rem; font-weight: 600; }
 .form-status.visible { display: block; }
 .form-status.success { color: #0c6030; background: #e8f7ef; }
 .form-status.error { color: #8e241e; background: #fff0ef; }

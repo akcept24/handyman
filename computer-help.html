@@ -211,13 +211,13 @@
           <table class="price-table">
             <caption>Computer &amp; home tech help — full price menu</caption>
             <tbody>
-              <tr><th scope="row">New computer setup &amp; data transfer (up to 200 GB)</th><td>$179</td></tr>
+              <tr><th scope="row">New computer setup &amp; data transfer (up to 200 GB)</th><td>From $179</td></tr>
               <tr><th scope="row">Virus removal &amp; security check</th><td>$129</td></tr>
               <tr><th scope="row">Virus removal after a scam call (with password protocol)</th><td>$149</td></tr>
               <tr><th scope="row">Wi-Fi setup &amp; dead-zone fix</th><td>From $119</td></tr>
               <tr><th scope="row">Mesh Wi-Fi installation (2–3 nodes)</th><td>From $169</td></tr>
               <tr><th scope="row">Printer setup &amp; fix</th><td>$95 · $49 add-on</td></tr>
-              <tr><th scope="row">Computer tune-up</th><td>$109</td></tr>
+              <tr><th scope="row">Computer tune-up</th><td>From $109</td></tr>
               <tr><th scope="row">SSD upgrade (labor; drive provided by you)</th><td>$89</td></tr>
               <tr><th scope="row">Home remote tech help</th><td>$79/hr · min. $49</td></tr>
               <tr><th scope="row">Patient tech help for seniors (setup &amp; training at home)</th><td>$99</td></tr>
@@ -286,9 +286,9 @@
           <p>In-home visits currently cover Santa Clarita, Valencia, Stevenson Ranch, and Castaic. Remote help is available anywhere — include your ZIP so availability can be confirmed before scheduling.</p>
         </div>
         <form id="zip-coverage-form" method="post" action="/api/service-area" novalidate>
+          <p class="form-status" role="status" aria-live="polite"></p>
           <div class="field"><label for="coverage-zip">ZIP code</label><input id="coverage-zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" required></div>
           <button class="btn btn-primary btn-large" type="submit" disabled data-js-submit>Check my ZIP</button>
-          <p class="form-status" role="status" aria-live="polite"></p>
           <noscript><p>Enable JavaScript to check your ZIP.</p></noscript>
         </form>
       </div>
@@ -307,6 +307,7 @@
           </div>
         </div>
         <form id="contact-form" class="estimate-form" novalidate method="post" action="/api/submit-quote">
+          <p class="form-status" aria-live="polite"></p>
           <div class="form-row">
             <div class="field"><label for="contact-name">Name *</label><input id="contact-name" name="name" type="text" autocomplete="name" required></div>
             <div class="field"><label for="contact-phone">Phone *</label><input id="contact-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
@@ -322,7 +323,6 @@
           <label class="consent-row" for="contact-consent"><input id="contact-consent" type="checkbox" name="contact_consent" required><span>I am 18 or older and agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>. I consent to calls, texts, or email about this request. Consent is not a condition of purchase; message and data rates may apply. This does not subscribe me to marketing.</span></label>
           <button type="submit" disabled data-js-submit class="btn btn-primary btn-block">Send tech help request <i class="handymen-icon" aria-hidden="true"><svg class="handymen-icon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/images/handymen-icons-v1.svg#send"></use></svg></i></button>
           <p class="privacy-note">Submitting a request does not create a contract, approve work, or confirm an appointment. Never include passwords in this form.</p>
-          <p class="form-status" aria-live="polite"></p>
           <noscript data-js-disabled-note><p>Enable JavaScript to submit online, or call us.</p></noscript>
       </form>
       </div>
@@ -361,6 +361,7 @@
       <h2 id="modal-title">Request tech help</h2>
       <p>Enter the basics. Submitting does not confirm an appointment.</p>
       <form id="modal-form" class="modal-form" novalidate method="post" action="/api/submit-quote">
+          <p class="form-status" aria-live="polite"></p>
         <div class="form-row"><div class="field"><label for="modal-name">Name *</label><input id="modal-name" name="name" type="text" autocomplete="name" required></div><div class="field"><label for="modal-phone">Phone *</label><input id="modal-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div></div>
         <div class="form-row"><div class="field"><label for="modal-email">Email</label><input id="modal-email" name="email" type="email" autocomplete="email"></div><div class="field"><label for="modal-zip">ZIP code *</label><input id="modal-zip" name="zip" type="text" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" required></div></div>
         <div class="field"><label for="modal-service">Service *</label><select id="modal-service" name="service" required><option value="">Choose a service</option><option value="general-repairs">General repairs</option><option value="furniture-assembly">Furniture assembly</option><option value="tv-mounting">TV mounting</option><option value="computer-tech-help" selected>Home Wi-Fi, smart home &amp; tech help</option><option value="office-moving">Office moving</option><option value="emergency-repair">Emergency tech repair</option><option value="airbnb-setup">Airbnb host tech setup</option><option value="home-office">Home office setup</option><option value="ai-receptionist">AI receptionist setup</option><option value="office-it-support">Office IT support</option><option value="workstation-setup">Workstation setup</option><option value="office-wifi">Office Wi-Fi &amp; network</option><option value="remote-it-support">Remote IT support</option><option value="other">Other project</option></select></div>
@@ -370,7 +371,6 @@
         <label class="consent-row" for="modal-consent"><input id="modal-consent" type="checkbox" name="contact_consent" required><span>I am 18 or older and agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>. I consent to calls, texts, or email about this request. Consent is not a condition of purchase; message and data rates may apply. This does not subscribe me to marketing.</span></label>
         <button type="submit" disabled data-js-submit class="btn btn-primary btn-block">Send request <i class="handymen-icon" aria-hidden="true"><svg class="handymen-icon-svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/images/handymen-icons-v1.svg#arrow-right"></use></svg></i></button>
         <p class="privacy-note">Submitting a request does not create a contract, approve work, or confirm an appointment.</p>
-        <p class="form-status" aria-live="polite"></p>
         <noscript data-js-disabled-note><p>Enable JavaScript to submit online, or call us.</p></noscript>
       </form>
     </div>
