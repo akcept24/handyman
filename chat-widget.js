@@ -79,7 +79,17 @@
     node.className = `ch-message ch-message-${type}`;
     node.textContent = String(text);
     messagesNode.appendChild(node);
-    messagesNode.scrollTop = messagesNode.scrollHeight;
+    if (type === 'user') {
+      messagesNode.scrollTop = messagesNode.scrollHeight;
+    } else {
+      // Land on the START of the reply (QA 2026-12-29): scrolling to the
+      // bottom pushed the beginning of a long answer above the visible
+      // area, so the guest saw only its tail. Both offsetTop values are
+      // measured against the panel, so the difference is the message's
+      // position inside the scrollable list.
+      const top = node.offsetTop - messagesNode.offsetTop;
+      messagesNode.scrollTop = Math.max(0, top - 6);
+    }
     return node;
   }
 
