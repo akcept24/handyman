@@ -27,7 +27,11 @@ test('chat bot replies scroll to the start of the new message', () => {
   const js = read('chat-widget.js');
   const addMessage = js.slice(js.indexOf('function addMessage'), js.indexOf('function showBooking'));
   assert.match(addMessage, /type === 'user'/);
-  assert.match(addMessage, /node\.offsetTop - messagesNode\.offsetTop/);
+  // Reworked 2027-01-01: the offsetTop same-tick measurement did not
+  // hold in a real browser; bot/status messages now go through the
+  // rect-based, post-layout scroll helper.
+  assert.match(addMessage, /scrollToMessageStart\(node\)/);
+  assert.doesNotMatch(addMessage, /offsetTop/);
   // The old unconditional scroll-to-bottom must not come back.
   const scrolls = addMessage.match(/scrollTop = messagesNode\.scrollHeight/g) || [];
   assert.equal(scrolls.length, 1, 'only the user-message branch scrolls to the bottom');

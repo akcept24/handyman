@@ -74,6 +74,27 @@
     else (lastFocused instanceof window.HTMLElement ? lastFocused : launcher).focus();
   }
 
+  // Land on the START of a bot/status reply (QA 2026-12-29, reworked
+  // 2027-01-01). The first attempt measured offsetTop in the same tick
+  // the message was appended — while the typing bubble still sat in the
+  // list above the reply and the stylesheet's smooth scroll-behavior
+  // was animating the jump — so in a real browser the panel kept
+  // landing past the start of the answer and the guest saw only its
+  // tail. Now the caller removes the typing bubble BEFORE the reply is
+  // added, and the scroll runs after layout settles, measures
+  // viewport-relative rects (immune to offsetParent quirks) and jumps
+  // instantly: behavior 'auto' overrides the CSS smooth scrolling for
+  // this programmatic jump only.
+  function scrollToMessageStart(node) {
+    const jump = () => {
+      const containerRect = messagesNode.getBoundingClientRect();
+      const nodeRect = node.getBoundingClientRect();
+      const top = messagesNode.scrollTop + (nodeRect.top - containerRect.top) - 6;
+      messagesNode.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+    };
+    window.requestAnimationFrame(() => window.requestAnimationFrame(jump));
+  }
+
   function addMessage(text, type = 'bot') {
     const node = document.createElement('div');
     node.className = `ch-message ch-message-${type}`;
@@ -82,13 +103,7 @@
     if (type === 'user') {
       messagesNode.scrollTop = messagesNode.scrollHeight;
     } else {
-      // Land on the START of the reply (QA 2026-12-29): scrolling to the
-      // bottom pushed the beginning of a long answer above the visible
-      // area, so the guest saw only its tail. Both offsetTop values are
-      // measured against the panel, so the difference is the message's
-      // position inside the scrollable list.
-      const top = node.offsetTop - messagesNode.offsetTop;
-      messagesNode.scrollTop = Math.max(0, top - 6);
+      scrollToMessageStart(node);
     }
     return node;
   }
@@ -127,9 +142,14 @@
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload.reply) throw new Error(payload.message || 'Chat request failed');
       const reply = String(payload.reply).slice(0, 1600);
+      // Remove the typing bubble BEFORE the reply lands in the list:
+      // deleting it afterwards shifted the reply up by the bubble's
+      // height and pushed the start of the answer out of view.
+      typing.remove();
       addMessage(reply, 'bot');
       if (/estimate|request form|name.*phone|project review/i.test(reply)) showBooking();
     } catch (error) {
+      typing.remove();
       addMessage(error.message || 'Chat is temporarily unavailable. Please use the estimate form.', 'status');
     } finally {
       typing.remove();
@@ -205,7 +225,8 @@
       bookingForm.reset();
       bookingForm.classList.remove('ch-visible');
       root.querySelector('.ch-composer').hidden = false;
-      addMessage('Thanks — your request was delivered for review. This does not confirm an appointment; the team will contact you about the next step.', 'bot');
+      const reference = typeof result.reference === 'string' && /^[0-9]{1,10}$/.test(result.reference) ? result.reference : null;
+      addMessage(`Thanks — your request was delivered for review. This does not confirm an appointment; the team will contact you about the next step.${reference ? ` Your request reference is #${reference} — mention it if you call us.` : ''}`, 'bot');
     } catch (error) {
       bookingError.textContent = error.message || 'Could not send the request. Please try again.';
     } finally {
