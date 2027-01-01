@@ -90,6 +90,12 @@ test('postLeadToBeckloop returns the cabinet order number from the intake receip
   }
 });
 
+test('the cabinet sync budget is 12s so a loaded host cannot eat the receipt', () => {
+  const server = read('server.js');
+  const fn = server.slice(server.indexOf('async function postLeadToBeckloop'), server.indexOf('function sendJson'));
+  assert.match(fn, /AbortSignal\.timeout\(12_000\)/);
+});
+
 test('postLeadToBeckloop tolerates an unparseable receipt (lead is still durable)', async () => {
   setBeckloopEnv();
   try {

@@ -983,7 +983,12 @@ async function postLeadToBeckloop({ fetchImpl, lead }) {
       zip: lead.zip,
       urgent: lead.urgent === true,
     }),
-    signal: AbortSignal.timeout(8000),
+    // 12s, not 8s: the intake normally answers in well under a
+    // second, but on a loaded host its owner-alert step can stall the
+    // response past 8s — the job still lands in the cabinet, yet the
+    // abort threw away the receipt and with it the client reference
+    // (seen live 2027-01-01, first submission after the deploy).
+    signal: AbortSignal.timeout(12_000),
   });
   if (!response.ok) throw new Error(`Beckloop intake returned ${response.status}`);
   // The intake answers with the cabinet job it created; its order
