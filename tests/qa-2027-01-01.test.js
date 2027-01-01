@@ -214,6 +214,26 @@ test('server serves thank-you.js as a static file', () => {
   assert.match(server, /\['\/thank-you\.js', 'thank-you\.js'\]/);
 });
 
+test('every STATIC_FILES entry exists on disk and is copied into the Docker image', () => {
+  // The Dockerfile copies files by name; a page asset registered in
+  // server.js but missing from the COPY list 404s in production while
+  // every local check stays green (thank-you.js, first deploy of this
+  // wave). Pin the parity for the whole map, not just the new file.
+  const server = read('server.js');
+  const mapBody = server.slice(server.indexOf('const STATIC_FILES = new Map(['), server.indexOf(']);', server.indexOf('const STATIC_FILES')));
+  const files = [...mapBody.matchAll(/\[\s*'\/[^']*',\s*'([^']+)'\s*\]/g)].map((m) => m[1]);
+  assert.ok(files.length >= 30, `expected the full static map, saw ${files.length}`);
+  const dockerfile = read('Dockerfile');
+  const firstCopyLine = dockerfile.split('\n').find((line) => line.startsWith('COPY package.json'));
+  const pageCopyLine = dockerfile.split('\n').find((line) => line.startsWith('COPY index.html'));
+  const copied = new Set(`${firstCopyLine} ${pageCopyLine}`.split(/\s+/));
+  for (const file of files) {
+    assert.ok(fs.existsSync(path.join(root, file)), `${file} is in STATIC_FILES but missing on disk`);
+    if (file.startsWith('images/')) continue;
+    assert.ok(copied.has(file), `${file} is in STATIC_FILES but not copied by the Dockerfile`);
+  }
+});
+
 test('remote-it-support states the home tariff next to the office session price', () => {
   const html = read('remote-it-support.html');
   assert.match(html, /\$79\/hr with a \$49 minimum/, 'scope note states the home tariff');
