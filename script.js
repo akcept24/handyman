@@ -251,7 +251,15 @@ async function handleFormSubmission(form, formType) {
     setFormStatus(form, result.message || 'Your request was sent. We’ll review the details and follow up.', 'success');
     trackEvent('lead_submitted', { form_type: formType, service: data.service });
     trackConversion(formType, { service: data.service });
-    window.setTimeout(() => window.location.assign('/thank-you.html'), 500);
+    // The API returns the Beckloop cabinet order number as the request
+    // reference when the cabinet sync confirmed it (QA 2027-01-01); it
+    // rides to the thank-you page as a query param. Without it the
+    // thank-you page shows its honest fallback instead of a number.
+    const reference = typeof result.reference === 'string' && /^[0-9]{1,10}$/.test(result.reference) ? result.reference : null;
+    window.setTimeout(() => {
+      if (reference) window.location.assign(`/thank-you.html?ref=${reference}`);
+      else window.location.assign('/thank-you.html');
+    }, 500);
     return;
   } catch (error) {
     setFormStatus(form, error.message, 'error');

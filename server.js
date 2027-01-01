@@ -62,6 +62,7 @@ const STATIC_FILES = new Map([
   ['/tracking.loader.js', 'tracking.loader.js'],
   ['/chat-widget.css', 'chat-widget.css'],
   ['/chat-widget.js', 'chat-widget.js'],
+  ['/thank-you.js', 'thank-you.js'],
 ]);
 const IMAGE_TYPES = new Map([
   ['.png', 'image/png'], ['.jpg', 'image/jpeg'], ['.jpeg', 'image/jpeg'],
@@ -985,7 +986,17 @@ async function postLeadToBeckloop({ fetchImpl, lead }) {
     signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) throw new Error(`Beckloop intake returned ${response.status}`);
-  return { attempted: true };
+  // The intake answers with the cabinet job it created; its order
+  // number is the reference a client can quote on a call, so it rides
+  // back to the form response and onto the thank-you page (QA
+  // 2027-01-01). A body we cannot parse is not an error — the lead is
+  // already durable in the cabinet, the page just falls back to
+  // "give us the phone number from your form".
+  const receipt = await readJsonResponseLimited(response, 16 * 1024).catch(() => ({}));
+  const orderNumber = Number.isSafeInteger(receipt?.orderNumber) && receipt.orderNumber > 0
+    ? receipt.orderNumber
+    : null;
+  return { attempted: true, orderNumber };
 }
 
 function sendJson(res, status, payload) {
@@ -1666,13 +1677,21 @@ function createApp(options = {}) {
       // Cabinet sync: the lead also lands in Beckloop as a job. Runs for
       // every accepted lead regardless of which owner channel delivered;
       // failures are logged only (the form result never depends on it).
+      let reference = null;
       try {
         const sync = await postLeadToBeckloop({ fetchImpl, lead: result.lead });
         if (sync.attempted) console.log(`Lead synced to Beckloop cabinet for ZIP ${result.lead.zip}`);
+        if (sync.orderNumber) reference = String(sync.orderNumber);
       } catch (syncError) {
         console.error('Beckloop cabinet sync failed:', syncError.message);
       }
-      sendJson(res, 200, { success: true, delivered: true, channel, message: 'Your request was sent successfully.' });
+      sendJson(res, 200, {
+        success: true,
+        delivered: true,
+        channel,
+        ...(reference ? { reference } : {}),
+        message: 'Your request was sent successfully.',
+      });
     } catch (error) {
       console.error('Lead request failed:', error.message);
       const status = error.status || 502;
