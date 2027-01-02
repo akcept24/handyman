@@ -48,10 +48,11 @@ test('wifi-mesh speaks as "we" in its own copy', () => {
   assert.doesNotMatch(html, /before I leave/);
 });
 
-test('thank-you signposts the holiday exception over the standard promise', () => {
+test('thank-you states the standard promise with no holiday exception (removed 2027-01-02)', () => {
   const html = read('thank-you.html');
-  assert.match(html, /Outside the holiday period below, we typically respond within one business hour/);
-  assert.match(html, /Holiday exception:/);
+  assert.match(html, /We typically respond within one business hour during opening hours/);
+  assert.doesNotMatch(html, /Holiday exception:/);
+  assert.doesNotMatch(html, /Outside the holiday period/);
 });
 
 test('branded 404 page exists and carries navigation', () => {
@@ -94,7 +95,10 @@ test('chat answers a direct remote-price question with the short reply', () => {
   assert.equal(enforceReplyPolicy('{"intent":"services"}', q), SAFE_REPLIES.remote_price);
   assert.equal(enforceReplyPolicy('{"intent":"remote_price"}', q), SAFE_REPLIES.remote_price);
   assert.match(SAFE_REPLIES.remote_price, /\$79\/hr with a \$49 minimum/);
-  assert.match(SAFE_REPLIES.remote_price, /January 4/);
+  // Holiday closure line removed 2027-01-02 with the seasonal banners.
+  assert.doesNotMatch(SAFE_REPLIES.remote_price, /January 4|Holiday hours/);
+  assert.doesNotMatch(LOCALIZED_REPLIES.ru.remote_price, /4 января/);
+  assert.doesNotMatch(LOCALIZED_REPLIES.es.remote_price, /4 de enero/);
   assert.equal(
     enforceReplyPolicy('{"intent":"services"}', 'Сколько стоит удалённая помощь?'),
     LOCALIZED_REPLIES.ru.remote_price,
